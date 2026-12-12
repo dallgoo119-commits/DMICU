@@ -300,6 +300,8 @@ test("nearby snapshots never combine daily averages with current bed counts", ()
   assert.equal(rows.find(r=>r.code==='missing').saturation,null);
   assert.equal(rows.some(r=>r.code==='old'),false);
   assert.equal(vm.runInContext('snapshotSat(-12,26)',context),null);
+  assert.equal(vm.runInContext('snapshotSat(7,16)',context),56.2);
+  assert.equal(vm.runInContext('snapshotSat(15,16)',context),6.2);
   assert.match(vm.runInContext('flexibility({available:null,total:null}).label',context),/미수집/);
   assert.match(vm.runInContext('flexibility({available:0,total:0}).label',context),/운영 병상 없음/);
 });
