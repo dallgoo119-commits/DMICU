@@ -875,6 +875,10 @@ def summary(rows):
         "general_overflow": general_overflow,
         "general_valid_count": len(general),
         "general_invalid_count": len(general_invalid),
+        "general_missing_count": sum(
+            row["general_available"] is None or row["general_total"] is None
+            for row in rows
+        ),
         "general_total": general_total,
         "general_saturation": percent(general_available, general_total),
         "child_available": child_available,
@@ -934,6 +938,7 @@ def update_static_text(source, captured_at, stats):
         r'<div class="card"><strong>남은 [^<]+ / 전체 [^<]+</strong><span>일반 응급실 [\s\S]*?</span></div>',
         f'<div class="card"><strong>남은 {stats["general_available"]} / 전체 {stats["general_total"]}</strong><span>일반 응급실 유효 보고 {general_valid_count}곳 합계/전체 병상<br>최근 수집 포화 {general_sat}'
         + (f' · 원천값 확인 {general_invalid_count}곳' if general_invalid_count else "")
+        + (f' · 미수집 {stats["general_missing_count"]}곳 (원자료 확인 필요)' if stats.get("general_missing_count") else "")
         + "</span></div>",
         source,
         count=1,

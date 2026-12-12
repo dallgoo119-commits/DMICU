@@ -456,5 +456,19 @@ class ResearchArchiveTests(unittest.TestCase):
         self.assertEqual(presence, {"A1": True, "A2": False})
 
 
+class MissingSummaryTests(unittest.TestCase):
+    def test_missing_is_separate_from_zero_and_invalid(self):
+        rows = [dict(region="전남", grade="B", general_available=a,
+                     general_total=t, child_available=None, child_total=None)
+                for a, t in [(None, None), (-4, 26), (0, 0), (0, 5)]]
+        stats = updater.summary(rows)
+        self.assertEqual(stats["general_missing_count"], 1)
+        self.assertEqual(stats["general_invalid_count"], 1)
+        self.assertEqual(stats["general_valid_count"], 1)
+        source = '<div class="card"><strong>남은 0 / 전체 5</strong><span>일반 응급실 이전 값</span></div>'
+        rendered = updater.update_static_text(source, "2026-12-12T15:00:00+09:00", stats)
+        self.assertIn("미수집 1곳 (원자료 확인 필요)", rendered)
+
+
 if __name__ == "__main__":
     unittest.main()

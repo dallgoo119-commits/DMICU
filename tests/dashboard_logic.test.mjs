@@ -30,6 +30,9 @@ test("every inline dashboard script parses", () => {
 });
 
 const helperNames = new Set([
+  "snapshotSat",
+  "currentNationalRows",
+  "flexibility",
   "validBed",
   "inactiveBed",
   "invalidBed",
@@ -277,6 +280,28 @@ test("historical outlier days cannot distort statistics or chart axes", () => {
   );
   assert.match(html, /y:\{min:0,max:100/);
   assert.doesNotMatch(html, /suggestedMax:100/);
+});
+
+test("nearby snapshots never combine daily averages with current bed counts", () => {
+  context.NATIONAL_HISTORY = [
+    {code:'local',date:'2026-07-30',updated_at:'2026-07-30T10:00:00Z',lat:35,lon:127,available:8,total:15,saturation:55.6},
+    {code:'national',date:'2026-07-30',lat:36,lon:128,available:8,total:15,saturation:55.6},
+    {code:'missing',date:'2026-07-30',lat:35,lon:127,available:4,total:5,saturation:20},
+    {code:'old',date:'2026-07-29',lat:35,lon:127,available:4,total:5,saturation:20},
+  ];
+  context.DATA = [
+    {code:'local',lat:35,lon:127,general_available:9,general_total:15},
+    {code:'missing',lat:35,lon:127,general_available:null,general_total:null},
+  ];
+  const rows = vm.runInContext('currentNationalRows()',context);
+  assert.equal(rows.find(r=>r.code==='local').saturation,40);
+  assert.equal(rows.find(r=>r.code==='national').saturation,46.7);
+  assert.equal(rows.find(r=>r.code==='missing').available,null);
+  assert.equal(rows.find(r=>r.code==='missing').saturation,null);
+  assert.equal(rows.some(r=>r.code==='old'),false);
+  assert.equal(vm.runInContext('snapshotSat(-12,26)',context),null);
+  assert.match(vm.runInContext('flexibility({available:null,total:null}).label',context),/미수집/);
+  assert.match(vm.runInContext('flexibility({available:0,total:0}).label',context),/운영 병상 없음/);
 });
 
 test("nearby result count explains the 18-item display cap", () => {
