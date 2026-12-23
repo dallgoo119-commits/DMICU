@@ -735,7 +735,7 @@ a {
           <div class="figure-head"><strong>Figure 1: 광주응급실·전남응급실 최근 수집 병상 현황 지도</strong></div>
           <a class="map-open-link" href="gwangju_emergency_map.html?v=20261223100147">광주·전남 응급실 병상 정보 전체 화면으로 보기</a>
           <iframe class="map-frame" src="gwangju_emergency_map.html?v=20261223100147" title="광주응급실·전남응급실 최근 수집 병상 현황 지도" allow="geolocation"></iframe>
-          <div class="caption">원 크기는 기관 유형을, 색상은 2024 응급의료기관 평가등급을 나타낸다. 표의 병상 수는 마지막 수집 시점의 남은 병상/전체 병상이며, 병상 포화도는 (전체 병상-남은 병상)/전체 병상으로 계산한 최근 수집 값이다. 실제 가용 병상과 수용 가능 여부는 달라질 수 있으며, 3개월 또는 1년 평균 병상포화지수와도 구분해야 한다. 지도 하단의 전국 패널은 일반 응급실 병상 포화도 80% 이상인 기관만 전국 단위로 별도 집계한 것이며, 광주·전남 소재 기관은 적색으로 구분해 표시한다. 기관별 일자별 추이 그래프는 하루 동안 수집된 평균 포화도와 같은 날짜의 최저·최고 관측값을 함께 표시한다.</div>
+          <div class="caption">병상 수는 마지막 수집 시점의 남은 병상 / 전체 병상이다. 포화도는 (전체 − 남은 병상) ÷ 전체 × 100으로 계산하며, 실제 환자 수용 가능 여부와는 다르다. 내 주변 지도는 일반 병상 포화도를, 광주·전남 기관 위치 지도는 2024년 평가등급을 색으로 표시한다. 전국 패널에서는 일반 병상 포화도 80% 이상인 기관과 원천값 확인이 필요한 기관을 구분한다. 추이 그래프에서 일별 최저·최고를 추가로 볼 수 있다.</div>
         </section>
 
         <h2>Background</h2>
@@ -774,7 +774,7 @@ a {
         <p>필수의료 인프라는 흔히 인력, 장비, 공간의 세 요소로 설명되지만, 그 세 요소를 실제 치료역량으로 바꾸는 본질은 임상적 실력이다. 임상적 실력은 단순한 면허나 장비 보유에서 나오지 않고, 의사와 보건의료인력이 반복적으로 경험하는 다빈도 환자경험과 고난도 술기 경험에서 축적된다. 따라서 희귀·저빈도 중증환자를 전남대병원으로 집중시키는 것은 단순한 환자 이송 정책이 아니라, 권역 전체의 고난도 임상역량을 유지하기 위한 경험 집중 전략이다.</p>
 
         <h2>Daily Bed Saturation Monitoring Framework</h2>
-        <p>책임응급실 재편은 단순 지정 변경만으로 완성되지 않는다. 기관별 실제 병상 운영 상태를 일 단위로 축적하고, 병원별 평균 포화도와 일일 포화도 추이를 함께 확인할 수 있어야 한다. 특히 현재 지도에 표시되는 포화도는 특정 시점의 실시간 값이므로, 이를 3개월 평균 또는 연평균으로 해석해서는 안 된다. 정책 판단을 위해서는 동일 기준으로 매일 저장된 시계열 데이터가 필요하다.</p>
+        <p>책임응급실 재편은 단순 지정 변경만으로 완성되지 않는다. 기관별 실제 병상 운영 상태를 일 단위로 축적하고, 병원별 평균 포화도와 일일 포화도 추이를 함께 확인할 수 있어야 한다. 특히 현재 지도에 표시되는 포화도는 마지막 수집 시점의 값이므로, 이를 3개월 평균 또는 연평균으로 해석해서는 안 된다. 정책 판단을 위해서는 동일 기준으로 매일 저장된 시계열 데이터가 필요하다.</p>
 
         <div class="monitoring-grid">
           <div class="monitoring-card">
@@ -1173,20 +1173,26 @@ function resizeEmergencyMapFrame() {
   try {
     const doc = frame.contentDocument || frame.contentWindow?.document;
     if (!doc) return;
-    const height = Math.max(
-      doc.body?.scrollHeight || 0,
-      doc.documentElement?.scrollHeight || 0,
-      1320
-    );
-    frame.style.height = `${height + 24}px`;
+    // The document scroll height includes the previous iframe height and
+    // cannot shrink after a search. Measure the content itself instead.
+    const height = Math.ceil(doc.body.getBoundingClientRect().height);
+    if (height > 0) frame.style.height = `${height + 2}px`;
   } catch (error) {
     frame.style.height = '';
   }
 }
-document.querySelector('.map-frame')?.addEventListener('load', () => {
+let mapObserver;
+function observeMapFrame() {
+  mapObserver?.disconnect();
   resizeEmergencyMapFrame();
-  setTimeout(resizeEmergencyMapFrame, 500);
-});
+  const body = document.querySelector('.map-frame')?.contentDocument?.body;
+  if (body && 'ResizeObserver' in window) {
+    mapObserver = new ResizeObserver(resizeEmergencyMapFrame);
+    mapObserver.observe(body);
+  }
+}
+document.querySelector('.map-frame')?.addEventListener('load', observeMapFrame);
+observeMapFrame();
 window.addEventListener('resize', resizeEmergencyMapFrame);
 async function supabaseRequest(path, options = {}) {
   const response = await fetch(`${SUPABASE_COMMENTS_ENDPOINT}${path}`, {

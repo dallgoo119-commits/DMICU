@@ -35,6 +35,36 @@ class TimezoneTests(unittest.TestCase):
 
 
 class BedValueValidationTests(unittest.TestCase):
+    def test_exact_count_and_rounding_rules(self):
+        for raw in ("1.9", "NaN", "1e1", "2개", True, None):
+            self.assertIsNone(updater.number(raw))
+        self.assertEqual(updater.number(" -2.00 "), -2)
+        self.assertIsNone(updater.percent(2.5, 10))
+        self.assertEqual(updater.percent(7, 16), 56.2)
+        self.assertEqual(updater.percent(5, 16), 68.8)
+
+    def test_invalid_coordinates_do_not_remove_institutions_or_mix_pairs(self):
+        item = dict(emogCode="A1500001", latitude="NaN", longitude=126.8,
+                    generalEmergencyAvailable=0, generalEmergencyTotal=5)
+        row, = updater.fetch_rows({}, [item, item])
+        self.assertEqual((row["lat"], row["lon"]), (None, None))
+        self.assertEqual(row["general_saturation"], 100)
+        previous = {"A1500001": {"lat": 35, "lon": 127}}
+        row, = updater.fetch_rows(previous, [dict(item, latitude=0)])
+        self.assertEqual((row["lat"], row["lon"]), (35, 127))
+        with self.assertRaisesRegex(RuntimeError, "Conflicting"):
+            updater.fetch_rows({}, [item, dict(item, generalEmergencyAvailable=3)])
+
+    def test_zero_capacity_missing_and_invalid_are_separate(self):
+        items = [dict(emogCode=f"A15{i}", generalEmergencyAvailable=a,
+                      generalEmergencyTotal=t)
+                 for i, (a, t) in enumerate([(0, 0), (None, 3), (2, 0), (0, 3)])]
+        panel, _, _, _, _, quality = updater.fetch_national({"12": items}, [])
+        self.assertEqual(quality["inactive_count"], 1)
+        self.assertEqual(quality["invalid_count"], 1)
+        self.assertEqual(quality["invalid_bed_value_count"], 1)
+        self.assertEqual([r["s"] for r in panel], [100, None])
+
     def test_percentage_requires_empty_beds_within_total(self):
         self.assertEqual(updater.percent(2, 10), 80.0)
         self.assertIsNone(updater.percent(-1, 10))
@@ -67,6 +97,17 @@ class HistoryAggregationTests(unittest.TestCase):
             "child_total": None,
             "child_saturation": None,
         }
+
+    def test_retrying_same_capture_does_not_create_a_daily_average(self):
+        stamp = "2026-07-30T10:00:00+09:00"
+        national = dict(c="A2600001", r="전남", n="시험", t="기관", a=2, o=10, s=80, m=0)
+        for update, row, key in [
+            (updater.update_history, self.row, "general_sample_count"),
+            (updater.update_national_history, national, "sample_count"),
+        ]:
+            once = update([], [row], stamp)
+            twice = update(once, [row], stamp)
+            self.assertEqual(twice[0][key], 1)
 
     def test_legacy_value_counts_as_one_snapshot_when_merged(self):
         record = {"general_saturation": 70.0}

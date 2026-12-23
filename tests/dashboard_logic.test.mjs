@@ -39,11 +39,12 @@ const helperNames = new Set([
   "validSat",
   "bedText",
   "satText",
-  "overallSat",
-  "hasInvalidBedReport",
-  "statusAvailabilityText",
+  "bedStats",
+  "bedCell",
+  "esc",
+  "listing",
+  "nationalSnapshot",
   "satLevel",
-  "statusPill",
   "isIsoDate",
   "addIsoDays",
   "isoRange",
@@ -73,7 +74,7 @@ const helperNames = new Set([
 
 const dashboardScript = inlineScripts.at(-1);
 const helperSource = dashboardScript
-  .split(/\r?\n/)
+  .split(/\r?\n(?=[^\s}])/)
   .filter((line) => {
     const match = line.match(/^function\s+([A-Za-z0-9_]+)\s*\(/);
     return match && helperNames.has(match[1]);
@@ -195,65 +196,57 @@ test("invalid upstream bed values stay visible but are excluded from saturation"
   assert.equal(vm.runInContext("validBed(-2, 10)", context), false);
   assert.equal(vm.runInContext("inactiveBed(0, 0)", context), true);
   assert.equal(vm.runInContext("invalidBed(0, 0)", context), false);
-  assert.equal(vm.runInContext("bedText(0, 0)", context), "운영 병상 없음");
+  assert.equal(vm.runInContext("bedText(0, 0)", context), "전체 0병상 보고");
   assert.equal(vm.runInContext("validSat(100)", context), true);
   assert.equal(vm.runInContext("validSat(100.1)", context), false);
-  context.invalidStatusRow = {
-    general_available: -2,
-    general_total: 10,
-    general_saturation: null,
-    child_available: 3,
-    child_total: 4,
-    child_saturation: 25,
-  };
-  assert.equal(
-    vm.runInContext("statusAvailabilityText(invalidStatusRow)", context),
-    "원천값 확인",
-  );
-  assert.match(
-    vm.runInContext("statusPill(invalidStatusRow)", context),
-    /status-gray[\s\S]*원천값 확인/,
-  );
+  assert.match(context.bedCell(-2,10,'general'),/확인 필요/);
+  assert.doesNotMatch(context.bedCell(-2,10,'general'),/%/);
+  assert.match(context.bedCell(3,4,'child'),/25%/);
+  assert.match(context.bedCell(null,null,'child'),/정보 없음/);
+  assert.match(context.bedCell(0,10,'general'),/100%/);
+  assert.match(context.bedCell(1,0,'child'),/확인 필요/);
+  assert.equal(context.snapshotSat(2.5,10),null);
 });
 
-test("every current invalid report renders as a quality warning, never a percentage", () => {
-  const localInvalid = currentData.filter(
-    (row) => row.general_available != null
-      && row.general_total != null
-      && !(row.general_total > 0
-        && row.general_available >= 0
-        && row.general_available <= row.general_total),
-  );
-  assert.ok(localInvalid.length > 0);
-  for (const row of localInvalid) {
-    context.row = row;
-    assert.match(
-      vm.runInContext("bedText(row.general_available, row.general_total)", context),
-      /확인 필요/,
-    );
-    assert.equal(
-      vm.runInContext(
-        "satText(row.general_saturation, row.general_available, row.general_total)",
-        context,
-      ),
-      "포화도 산정 제외",
-    );
-    const overall = vm.runInContext("overallSat(row)", context);
-    assert.ok(overall == null || (overall >= 0 && overall <= 100));
+test("current reports match the counts even when all bed values are normal", () => {
+  for (const [rows,key] of [[currentData,'code'],[currentNational,'c']]) {
+    assert.equal(new Set(rows.map(row=>row[key])).size,rows.length);
   }
+  assert.ok(currentData.length>0);
+  function check(a,t,sat) {
+    assert.equal(sat,context.snapshotSat(a,t));
+    if(context.invalidBed(a,t)){
+      assert.match(context.bedText(a,t),/확인 필요/);
+      assert.equal(context.satText(sat,a,t),'포화도 산정 제외');
+    }
+  }
+  for(const row of currentData){
+    for(const kind of ['general','child']){
+      check(row[kind+'_available'],row[kind+'_total'],row[kind+'_saturation']);
+    }
+  }
+  for(const row of currentNational)check(row.a,row.o,row.s);
+  check(-4,10,null);
+  check(6,5,null);
+  check(2,10,80);
+});
 
-  const nationalInvalid = currentNational.filter(
-    (row) => !(row.o > 0 && row.a >= 0 && row.a <= row.o)
-      || !(Number.isFinite(row.s) && row.s >= 0 && row.s <= 100),
-  );
-  assert.ok(nationalInvalid.length > 0);
-  for (const row of nationalInvalid) {
-    context.row = row;
-    assert.equal(
-      vm.runInContext("satText(row.s, row.a, row.o)", context),
-      "포화도 산정 제외",
-    );
-  }
+test("summary and sorting use only valid reports for the selected bed type",()=>{
+  const rows=[
+    {name:'가 병원',address:'북구',region:'광주',general_available:3,general_total:5,child_available:0,child_total:2},
+    {name:'나',region:'전남',general_available:0,general_total:10,child_available:2,child_total:3},
+    {name:'다',region:'전남',general_available:-1,general_total:15,child_available:0,child_total:0},
+    {name:'라',region:'광주',general_available:null,general_total:2},
+  ];
+  assert.deepEqual({...context.bedStats(rows,'general')},
+    {valid:2,invalid:1,missing:1,inactive:0,available:3,total:15,saturation:80});
+  assert.deepEqual({...context.bedStats(rows,'child')},
+    {valid:2,invalid:0,missing:1,inactive:1,available:2,total:5,saturation:60});
+  assert.equal(context.listing(rows,'all','sat','',false)[0].name,'나');
+  assert.equal(context.listing(rows,'all','child','',false)[0].name,'가 병원');
+  assert.equal(context.listing(rows,'광주','default','가병원',false).length,1);
+  assert.equal(context.listing(rows,'all','default','북 구',false).length,1);
+  assert.equal(context.listing(rows,'전남','default','',true)[0].name,'다');
 });
 
 test("historical outlier days cannot distort statistics or chart axes", () => {
@@ -283,9 +276,11 @@ test("historical outlier days cannot distort statistics or chart axes", () => {
 });
 
 test("nearby snapshots never combine daily averages with current bed counts", () => {
+  context.NATMETA = [{captured:'2026-07-30T10:00:00Z'}];
   context.NATIONAL_HISTORY = [
     {code:'local',date:'2026-07-30',updated_at:'2026-07-30T10:00:00Z',lat:35,lon:127,available:8,total:15,saturation:55.6},
-    {code:'national',date:'2026-07-30',lat:36,lon:128,available:8,total:15,saturation:55.6},
+    {code:'national',date:'2026-07-30',updated_at:'2026-07-30T10:00:00Z',lat:36,lon:128,available:8,total:15,saturation:55.6},
+    {code:'earlier',date:'2026-07-30',updated_at:'2026-07-30T09:30:00Z',lat:36,lon:128,available:6,total:15,saturation:60},
     {code:'missing',date:'2026-07-30',lat:35,lon:127,available:4,total:5,saturation:20},
     {code:'old',date:'2026-07-29',lat:35,lon:127,available:4,total:5,saturation:20},
   ];
@@ -299,11 +294,16 @@ test("nearby snapshots never combine daily averages with current bed counts", ()
   assert.equal(rows.find(r=>r.code==='missing').available,null);
   assert.equal(rows.find(r=>r.code==='missing').saturation,null);
   assert.equal(rows.some(r=>r.code==='old'),false);
+  assert.equal(rows.some(r=>r.code==='earlier'),false);
+  assert.equal(context.nationalSnapshot('national').saturation,46.7);
+  assert.equal(context.nationalSnapshot('earlier'),null);
+  context.NATMETA[0].snapshot_status='stale_partial_failure';
+  assert.equal(context.currentNationalRows().some(r=>r.code==='national'),false);
   assert.equal(vm.runInContext('snapshotSat(-12,26)',context),null);
   assert.equal(vm.runInContext('snapshotSat(7,16)',context),56.2);
   assert.equal(vm.runInContext('snapshotSat(15,16)',context),6.2);
   assert.match(vm.runInContext('flexibility({available:null,total:null}).label',context),/미수집/);
-  assert.match(vm.runInContext('flexibility({available:0,total:0}).label',context),/운영 병상 없음/);
+  assert.match(vm.runInContext('flexibility({available:0,total:0}).label',context),/전체 0병상 보고/);
 });
 
 test("nearby result count explains the 18-item display cap", () => {

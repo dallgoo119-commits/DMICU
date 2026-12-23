@@ -86,7 +86,7 @@ def fetch_national(items_by_code, failed_labels):
     unique_rows = {}
     raw_item_count = 0
     invalid_count = 0
-    invalid_bed_value_count = 0
+    inactive_count = 0
     duplicate_count = 0
     conflicting_codes = set()
     for code, items in items_by_code.items():
@@ -95,13 +95,14 @@ def fetch_national(items_by_code, failed_labels):
             raw_item_count += 1
             available = number(pick(item, "generalEmergencyAvailable"))
             beds_total = number(pick(item, "generalEmergencyTotal"))
-            if not beds_total or available is None:
+            if inactive_bed_value(available, beds_total):
+                inactive_count += 1
+                continue
+            if beds_total is None or available is None:
                 invalid_count += 1
                 continue
             saturation = percent(available, beds_total)
             invalid_value = saturation is None
-            if invalid_value:
-                invalid_bed_value_count += 1
             emog = str(pick(item, "emogCode", "hpid", "dutyId") or "")
             if emog.startswith("A15"):
                 region = "광주"
@@ -109,8 +110,7 @@ def fetch_national(items_by_code, failed_labels):
                 region = "전남"
             else:
                 region = label
-            lat = pick(item, "latitude", "lat", "wgs84Lat")
-            lon = pick(item, "longitude", "lon", "lng", "wgs84Lon")
+            lat, lon = coordinates(item)
             row = {
                 "c": emog or f"{region}|{pick(item, 'emergencyRoomName', 'dutyName', 'hospitalName') or ''}",
                 "r": region,
@@ -124,8 +124,8 @@ def fetch_national(items_by_code, failed_labels):
                 "s": saturation,
                 "q": "invalid_availability" if invalid_value else None,
                 "m": len(collect_messages(item)),
-                "lat": float(lat) if lat is not None else None,
-                "lon": float(lon) if lon is not None else None,
+                "lat": lat,
+                "lon": lon,
                 "addr": pick(item, "address", "dutyAddr", "addr") or "",
             }
             key = emog or f'{region}|{row["n"]}'
@@ -170,7 +170,8 @@ def fetch_national(items_by_code, failed_labels):
         "duplicate_count": duplicate_count,
         "conflicting_duplicate_count": len(conflicting_codes),
         "invalid_count": invalid_count,
-        "invalid_bed_value_count": invalid_bed_value_count,
+        "inactive_count": inactive_count,
+        "invalid_bed_value_count": sum(row["s"] is None for row in history_rows),
     }
     return (
         rows,
@@ -319,7 +320,7 @@ def replace_array(source, name, value):
             depth -= 1
             if depth == 0:
                 encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-                return source[:start] + encoded + source[index + 1 :]
+                return source[:start] + encoded.replace("<", "\\u003c") + source[index + 1 :]
     raise ValueError(f"Could not replace {name}")
 
 
@@ -348,12 +349,21 @@ def pick(row, *keys):
 
 
 def number(value):
-    if value in (None, "", "-"):
-        return None
+    """Never truncate a fractional or malformed report to an available bed."""
+    match = re.fullmatch(r"([+-]?\d{1,9})(?:\.0+)?", str(value).strip())
+    return int(match[1]) if match else None
+
+
+def coordinates(item):
+    """Only use a complete coordinate pair; a missing pin must not drop a row."""
     try:
-        return int(float(str(value).strip()))
-    except ValueError:
-        return None
+        lat = float(pick(item, "latitude", "lat", "wgs84Lat"))
+        lon = float(pick(item, "longitude", "lon", "lng", "wgs84Lon"))
+        if 32 <= lat <= 39 and 124 <= lon <= 132:
+            return lat, lon
+    except (ValueError, TypeError, OverflowError):
+        pass
+    return None, None
 
 
 def valid_bed_value(available, total):
@@ -364,8 +374,8 @@ def valid_bed_value(available, total):
     are not mathematically valid occupancy inputs.
     """
     return (
-        available is not None
-        and total is not None
+        type(available) is int
+        and type(total) is int
         and total > 0
         and 0 <= available <= total
     )
@@ -388,7 +398,9 @@ def invalid_bed_value(available, total):
 
 def percent(available, total):
     if valid_bed_value(available, total):
-        return round((total - available) / total * 100, 1)
+        # Round the exact ratio to tenths, ties to even, as in snapshotSat.
+        q, rem = divmod((total - available) * 1000, total)
+        return (q + int(rem * 2 > total or (rem * 2 == total and q % 2))) / 10
     return None
 
 
@@ -434,17 +446,16 @@ def fetch_rows(previous_by_code, items):
     if not items:
         # 광주·전남 데이터가 없으면 기존 지도를 지우지 않도록 실패 처리한다
         raise RuntimeError("전남광주(bjdcd1=12) 수집 실패; 지도 갱신을 중단합니다")
-    rows = []
+    rows = {}
     for item in items:
         code = pick(item, "emogCode", "hpid", "dutyId")
         if not code:
             continue
+        code = str(code)
         previous = previous_by_code.get(code, {})
-        lat = pick(item, "latitude", "lat", "wgs84Lat") or previous.get("lat")
-        lon = pick(item, "longitude", "lon", "lng", "wgs84Lon") or previous.get("lon")
-        if lat is None or lon is None:
-            # 좌표가 없는 신규 기관은 지도에 표기할 수 없으므로 건너뛴다
-            continue
+        lat, lon = coordinates(item)
+        if lat is None:
+            lat, lon = coordinates(previous)
         general_available = number(pick(item, "generalEmergencyAvailable"))
         general_total = number(pick(item, "generalEmergencyTotal"))
         child_available = number(pick(item, "childEmergencyAvailable"))
@@ -454,6 +465,7 @@ def fetch_rows(previous_by_code, items):
             or previous.get("type")
             or "미분류"
         )
+        messages = collect_messages(item)
         row = {
             "region": region_of(code, previous),
             "code": code,
@@ -462,29 +474,37 @@ def fetch_rows(previous_by_code, items):
             or "",
             "type": type_name,
             "grade": GRADE_BY_CODE.get(code, previous.get("grade", "-")),
-            "lat": float(lat),
-            "lon": float(lon),
+            "lat": lat,
+            "lon": lon,
             "general_available": general_available,
             "general_total": general_total,
             "general_saturation": percent(general_available, general_total),
             "child_available": child_available,
             "child_total": child_total,
             "child_saturation": percent(child_available, child_total),
-            "message_count": len(collect_messages(item)),
+            "message_count": len(messages),
             "address": pick(item, "address", "dutyAddr", "addr")
             or previous.get("address")
             or "",
-            "messages": collect_messages(item),
+            "messages": messages,
             "classCode": class_code(type_name),
         }
-        rows.append(row)
+        if code in rows:
+            for kind in ("general", "child"):
+                keys = (f"{kind}_available", f"{kind}_total")
+                if any(rows[code][key] != row[key] for key in keys):
+                    # Preserve the last published snapshot instead of choosing
+                    # arbitrary conflicting reports from the same response.
+                    raise RuntimeError(f"Conflicting {kind} bed counts for {code}")
+            continue
+        rows[code] = row
 
     if not rows:
         # API가 빈 결과를 주면 기존 지도 데이터를 지우지 않도록 실패 처리한다
         raise RuntimeError("NEMC handy API returned no rows; aborting update")
 
     order = {"trauma": 0, "regional": 1, "local_center": 2, "local": 3, "unknown": 4}
-    return sorted(rows, key=lambda r: (r["region"], order[r["classCode"]], r["name"]))
+    return sorted(rows.values(), key=lambda r: (r["region"], order[r["classCode"]], r["name"]))
 
 
 HISTORY_RETENTION_DAYS = 365
@@ -586,6 +606,8 @@ def update_history(history, rows, captured_at):
     for row in rows:
         key = (today, row["code"])
         existing = by_key.get(key)
+        if existing and existing.get("last_sample_at") == captured_at:
+            continue
         if existing and existing.get("schema_version", 1) < HISTORY_SCHEMA_VERSION:
             # Do not merge a legacy UTC-day accumulator into the first KST day.
             existing = None
@@ -649,6 +671,8 @@ def update_national_history(history, rows, captured_at):
         code = row.get("c") or f'{row["r"]}|{row["n"]}'
         key = (today, code)
         existing = by_key.get(key)
+        if existing and existing.get("last_sample_at") == captured_at:
+            continue
         if existing and existing.get("schema_version", 1) < HISTORY_SCHEMA_VERSION:
             existing = None
         if existing is None:
@@ -876,7 +900,8 @@ def summary(rows):
         "general_valid_count": len(general),
         "general_invalid_count": len(general_invalid),
         "general_missing_count": sum(
-            row["general_available"] is None or row["general_total"] is None
+            row["general_total"] is None
+            or (row["general_available"] is None and row["general_total"] != 0)
             for row in rows
         ),
         "general_total": general_total,

@@ -19,234 +19,87 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<style>
-:root{--ink:#182230;--muted:#667085;--line:#e4e7ec;--green:#198754;--amber:#d59000;--yellow:#f2b705;--red:#d92d20;--gray:#667085;--blue:#2563eb}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans KR',Arial,sans-serif;color:var(--ink);background:#fff}header{padding:18px 22px 12px;border-bottom:1px solid var(--line)}h1{margin:0 0 6px;font-size:27px;line-height:1.2;letter-spacing:0}.sub{color:var(--muted);font-size:14px;line-height:1.5}.wrap{display:grid;grid-template-columns:minmax(680px,1fr);grid-template-rows:920px 430px;min-height:1350px}aside{overflow:auto;border-bottom:1px solid var(--line);background:#fff}#map{height:430px;width:100%}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px 10px}.card{border:1px solid #d9e0ea;border-radius:8px;padding:12px 13px;min-height:78px;background:#fff}.card strong{display:block;font-size:27px;line-height:1.1;margin-bottom:4px}.card span{color:#667085;font-size:13px;line-height:1.25}.section{padding:12px 16px;border-top:1px solid var(--line)}.section h2{margin:0 0 8px;font-size:17px}.note{background:#fff7e6;border-left:4px solid #d59000;padding:11px 12px;border-radius:6px;color:#344054;font-size:13px;line-height:1.45}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}button{font-family:inherit}button.filter{border:1px solid #d0d5dd;background:#fff;color:#344054;padding:7px 10px;border-radius:7px;cursor:pointer;font-weight:600}button.filter.active{background:#182230;color:#fff;border-color:#182230}.trend-btn{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;cursor:pointer;margin-top:5px}.table-wrap{padding:0 16px 18px}table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}th{text-align:left;color:#344054;background:#f9fafb;padding:9px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}td{padding:9px 8px;border-bottom:1px solid #edf0f4;vertical-align:top}th:nth-child(1),td:nth-child(1){width:58px}th:nth-child(2),td:nth-child(2){width:255px}th:nth-child(3),td:nth-child(3){width:150px}th:nth-child(4),td:nth-child(4){width:112px;text-align:left}th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){width:130px}.name-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.name{font-weight:650;line-height:1.25}.addr{color:#667085;font-size:12px;margin-top:3px;line-height:1.25}.badge{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:20px;padding:0 7px;border-radius:999px;color:#fff;font-weight:800;font-size:12px}.A{background:var(--green)}.B{background:var(--amber)}.C{background:var(--red)}.unk{background:var(--gray)}.message-badge{display:inline-flex;align-items:center;border:1px solid #fed7aa;background:#fff7ed;color:#c2410c;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer}.message-badge:hover{background:#ffedd5}.message-list{margin-top:8px;border:1px solid #fed7aa;background:#fffaf3;border-radius:8px;padding:8px;display:none}.message-list.open{display:block}.message-item{padding:7px 0;border-bottom:1px solid #ffedd5;color:#344054;font-size:12px;line-height:1.45}.message-item:last-child{border-bottom:0}.message-meta{display:block;color:#c2410c;font-weight:800;margin-bottom:2px}.status-pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 8px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.9)}.status-red{background:var(--red)}.status-yellow{background:var(--yellow);color:#111827}.status-green{background:var(--green)}.status-gray{background:var(--gray)}.beds{white-space:nowrap}.bar{height:8px;background:#edf2f7;border-radius:999px;overflow:hidden;margin-top:4px}.fill{height:100%;border-radius:999px;background:#d92d20}.fill-green{background:var(--green)}.fill-yellow{background:var(--yellow)}.fill-red{background:var(--red)}.fill-gray{background:#cbd5e1}.sat{color:#667085;font-size:12px;margin-top:2px}.legend{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 8px 26px rgba(16,24,40,.14);font-size:13px;line-height:1.65}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}.popup h3{margin:0 0 5px;font-size:16px}.popup p{margin:3px 0;font-size:13px}.trend-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.22);z-index:999;display:none}.trend-backdrop.open{display:block}.trend-panel{position:fixed;right:22px;top:82px;width:min(920px,calc(100vw - 44px));max-height:calc(100vh - 104px);overflow:auto;background:#fff;border:1px solid var(--line);box-shadow:0 24px 60px rgba(16,24,40,.24);z-index:1000;border-radius:10px;display:none}.trend-panel.open{display:block}.trend-head{position:sticky;top:0;background:#fff;z-index:2;display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}.trend-head h2{font-size:20px;margin:0 0 4px}.trend-head p{margin:0;color:var(--muted);font-size:13px}.close-btn{border:2px solid #fecaca;background:#fff1f2;color:#b42318;min-width:86px;height:42px;border-radius:999px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(180,35,24,.12)}.close-btn:hover{background:#ffe4e6;border-color:#fda4af}.trend-body{padding:15px 18px 18px}.periods{position:sticky;top:75px;background:#fff;z-index:1;display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px;padding:8px 0}.periods button{border:1px solid #d0d5dd;background:#fff;border-radius:7px;padding:7px 10px;font-weight:700;cursor:pointer}.periods button.active{background:#182230;color:#fff;border-color:#182230}.avg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:13px}.avg-card{border:1px solid #d9e0ea;border-radius:8px;padding:10px 11px;background:#fbfcfe}.avg-card strong{display:block;font-size:22px;line-height:1.1}.avg-card span{display:block;color:#667085;font-size:12px;margin-top:4px}.chart-box{height:380px;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}.missing-note{font-size:13px;color:#667085;margin-top:10px;line-height:1.5}.national{border-top:3px solid #b42318;background:#fff}.nat-head{padding:16px 16px 4px}.nat-head h2{margin:0 0 4px;font-size:18px;color:#b42318}.nat-sub{color:var(--muted);font-size:13px;line-height:1.5}.nat-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 16px 10px}.nat-controls .label{color:var(--muted);font-size:13px;font-weight:600}.nat-th{border:1px solid #d0d5dd;background:#fff;color:#344054;padding:7px 10px;border-radius:7px;cursor:pointer;font-weight:600}.nat-th.active{background:#b42318;color:#fff;border-color:#b42318}.nat-table-wrap{padding:0 16px 4px;max-height:430px;overflow:auto}table.nat th:nth-child(1),table.nat td:nth-child(1){width:64px}table.nat th:nth-child(2),table.nat td:nth-child(2){width:auto}table.nat th:nth-child(3),table.nat td:nth-child(3){width:96px}table.nat th:nth-child(4),table.nat td:nth-child(4){width:170px}tr.local{box-shadow:inset 4px 0 0 #b42318;background:#fff9f7}tr.local td:first-child{font-weight:800;color:#b42318}.nat-type{display:inline-flex;align-items:center;border:1px solid #d0d5dd;color:#475467;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;background:#f8fafc}.nat-empty{color:#667085;text-align:center;padding:20px 8px}.sortbtn{border:1px solid #d0d5dd;background:#fff;color:#344054;padding:7px 10px;border-radius:7px;cursor:pointer;font-weight:600}.sortbtn.active{background:#b42318;color:#fff;border-color:#b42318}.nat-jump{display:flex;align-items:center;gap:8px;margin:2px 16px 4px;width:calc(100% - 32px);text-align:left;border:1px solid #fecaca;background:#fff5f5;color:#b42318;font-weight:800;font-size:13px;border-radius:8px;padding:10px 12px;cursor:pointer;line-height:1.35}.nat-jump:hover{background:#ffe9e9}.nat-note{margin:0 16px 16px}td .sat strong{color:#b42318}@media(max-width:640px){.nat-table-wrap{max-height:380px}table.nat th:nth-child(3),table.nat td:nth-child(3){width:74px}table.nat th:nth-child(4),table.nat td:nth-child(4){width:118px}}@media(max-width:980px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 360px;min-height:0}aside{height:auto;max-height:70vh;border-right:0;border-bottom:1px solid var(--line)}#map{height:360px}.cards{grid-template-columns:1fr 1fr}.trend-panel{top:58px;right:10px;width:calc(100vw - 20px);max-height:calc(100vh - 76px)}}
-/* Mobile-first readability overrides. Keep generated data untouched. */
-.wrap{display:block;min-height:0}
-aside{overflow:visible}
-.map-section{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8fafc;padding:14px 16px 16px}
-.map-disclosure{max-width:1180px;margin:0 auto}
-.map-disclosure summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #cbd5e1;background:#fff;color:#182230;border-radius:8px;padding:12px 14px;font-weight:850;cursor:pointer}
-.map-disclosure summary::-webkit-details-marker{display:none}
-.map-disclosure summary::after{content:"열기";font-size:12px;color:#475467;border:1px solid #d0d5dd;border-radius:999px;padding:4px 9px;background:#f8fafc}
-.map-disclosure[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
-.map-disclosure[open] summary::after{content:"접기"}
-.map-kicker{display:block;color:#667085;font-size:12px;font-weight:650;margin-top:3px;line-height:1.35}
-.map-shell{border:1px solid #cbd5e1;border-top:0;background:#fff;border-bottom-left-radius:8px;border-bottom-right-radius:8px;overflow:hidden}
-#map{height:440px;width:100%}
-@media(max-width:980px){
-header{padding:15px 14px 11px}
-h1{font-size:22px}
-.sub{font-size:13px}
-.wrap{display:block;min-height:0}
-aside{max-height:none;border-bottom:0}
-.cards{grid-template-columns:1fr 1fr;padding:12px}
-.card{padding:11px 12px}
-.card strong{font-size:21px}
-.section{padding:12px}
-.table-wrap{padding:0 12px 14px}
-.map-section{padding:8px 12px 14px}
-.map-disclosure summary{position:sticky;top:0;z-index:4}
-.map-shell{max-height:360px}
-#map{height:340px}
-.trend-panel{top:10px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 20px);border-radius:8px}
-.trend-head{padding:13px}
-.trend-body{padding:12px}
-.chart-box{height:300px}
-}
-@media(max-width:640px){
-.cards{grid-template-columns:1fr}
-.filters{gap:7px}
-.filters .label{flex-basis:100%;margin-left:0!important}
-.filter,.sortbtn,.nat-th{min-height:38px}
-.note{font-size:12px}
-.table-wrap table:not(.nat),.table-wrap table:not(.nat) thead,.table-wrap table:not(.nat) tbody,.table-wrap table:not(.nat) tr,.table-wrap table:not(.nat) td{display:block;width:100%}
-.table-wrap table:not(.nat) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.table-wrap table:not(.nat){font-size:14px;border-collapse:separate;border-spacing:0}
-.table-wrap table:not(.nat) tr{border:1px solid #d9e0ea;border-radius:8px;background:#fff;margin:0 0 10px;overflow:hidden;box-shadow:0 1px 0 rgba(16,24,40,.03)}
-.table-wrap table:not(.nat) td{display:grid;grid-template-columns:66px minmax(0,1fr);gap:9px;align-items:start;padding:10px 11px;border-bottom:1px solid #edf0f4}
-.table-wrap table:not(.nat) td:last-child{border-bottom:0}
-.table-wrap table:not(.nat) td::before{content:attr(data-label);color:#667085;font-size:12px;font-weight:800;line-height:1.35}
-.table-wrap table:not(.nat) td:nth-child(2){grid-template-columns:1fr;padding-top:12px}
-.table-wrap table:not(.nat) td:nth-child(2)::before{content:"기관";margin-bottom:2px}
-.name{font-size:16px}
-.addr,.sat{font-size:12px}
-.status-pill{width:max-content}
-.beds{font-weight:850}
-.trend-btn{min-height:34px;padding:7px 9px}
-.message-badge{min-height:28px}
-.nat-table-wrap{padding:0 12px 4px;max-height:none;overflow:visible}
-table.nat{font-size:13px;table-layout:auto}
-table.nat th:nth-child(1),table.nat td:nth-child(1){width:48px}
-table.nat th:nth-child(3),table.nat td:nth-child(3){width:72px}
-table.nat th:nth-child(4),table.nat td:nth-child(4){width:104px}
-.nat-head{padding:14px 12px 4px}
-.nat-controls{padding:8px 12px 10px}
-.nat-note{margin:0 12px 14px}
-.close-btn{min-width:72px;height:38px}
-.avg-grid{grid-template-columns:1fr}
-.chart-box{height:260px}
-}
-.national{max-width:1240px;margin:0 auto;border-left:1px solid #edf0f4;border-right:1px solid #edf0f4}
-.nat-head{padding:22px 24px 6px}
-.nat-controls{padding:10px 24px 14px}
-.nat-table-wrap{padding:0 24px 8px;max-height:min(78vh,860px);overflow:auto}
-table.nat th:nth-child(1),table.nat td:nth-child(1){width:96px}
-table.nat th:nth-child(3),table.nat td:nth-child(3){width:140px}
-table.nat th:nth-child(4),table.nat td:nth-child(4){width:260px}
-table.nat th,table.nat td{padding:13px 12px;font-size:15px}
-table.nat .bar{height:12px}
-.nat-note{margin:0 24px 20px}
-@media(max-width:980px){
-.national{max-width:none;margin:0;border-left:0;border-right:0}
-.nat-head{padding:18px 16px 6px}
-.nat-controls{padding:10px 16px 14px}
-.nat-table-wrap{padding:0 16px 8px;max-height:min(78vh,720px);overflow:auto}
-table.nat th:nth-child(1),table.nat td:nth-child(1){width:72px}
-table.nat th:nth-child(3),table.nat td:nth-child(3){width:112px}
-table.nat th:nth-child(4),table.nat td:nth-child(4){width:190px}
-table.nat th,table.nat td{padding:12px 10px;font-size:14px}
-.nat-note{margin:0 16px 18px}
-}
-.mini-trend{margin-top:6px;width:min(100%,360px);display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end;color:#98a2b3}
-.mini-trend svg{width:100%;height:22px;display:block;overflow:visible}
-.mini-trend .axis{stroke:#edf0f4;stroke-width:1}
-.mini-trend .threshold{stroke:#f5dfd6;stroke-width:.8;stroke-dasharray:2 5}
-.mini-trend .spark{fill:none;stroke:#475467;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-.mini-trend .spark.hot{stroke:#b42318}
-.mini-trend .spark.warn{stroke:#d59000}
-.mini-trend .spark.ok{stroke:#198754}
-.mini-trend .dot-last{fill:#fff;stroke:#475467;stroke-width:1.6}
-.mini-trend .dot-last.hot{stroke:#b42318}
-.mini-trend .dot-last.warn{stroke:#d59000}
-.mini-trend .dot-last.ok{stroke:#198754}
-.mini-trend-meta{font-size:10px;line-height:1.25;white-space:nowrap;text-align:right}
-@media(max-width:640px){.mini-trend{grid-template-columns:1fr;margin-top:9px}.mini-trend-meta{text-align:left}}
-.trend-panel{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);max-height:calc(100vh - 44px)}
-@media(max-width:980px){.trend-panel{left:50%;top:50%;right:auto;width:calc(100vw - 16px);max-height:calc(100vh - 20px);transform:translate(-50%,-50%)}}
-.trend-panel{width:min(1040px,calc(100vw - 28px))}
-.trend-head{padding:18px 20px}
-.trend-head h2{font-size:28px;line-height:1.12;letter-spacing:0}
-.trend-head p{font-size:17px;line-height:1.45;color:#667085}
-.trend-body{padding:18px 20px 22px;display:flex;flex-direction:column}
-.periods{order:1;top:82px;margin:0 0 16px;padding:10px 0}
-.periods button{min-width:64px;min-height:50px;border-radius:8px;font-size:20px;line-height:1;font-weight:850}
-.missing-note{border:1px solid #d9e0ea;border-radius:8px;background:#f8fafc;padding:10px 12px}
-.avg-grid{order:4;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 15px;margin:14px 0 0}
-.avg-card{min-height:100px;padding:15px 17px;display:flex;flex-direction:column;justify-content:center}
-.avg-card strong{font-size:32px;line-height:1.18;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#avgGeneral,#avgChild{font-size:30px;line-height:1.24}
-.avg-card .stat-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;align-items:end;margin:0}
-.avg-card .stat-parts b{display:grid;gap:2px;min-width:0;font-size:24px;line-height:1.08;font-weight:900;white-space:nowrap}
-.avg-card .stat-parts em{display:block;font-size:13px;line-height:1.1;font-style:normal;color:#667085;font-weight:800}
-.avg-card span{font-size:16px;line-height:1.45;margin-top:6px;word-break:keep-all;overflow-wrap:break-word}
-.chart-box{order:2;height:520px;padding:18px 18px 10px}
-.missing-note{order:3;margin-top:14px;padding:0 2px;font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
-@media(max-width:720px){
-.trend-head{padding:14px 13px}.trend-head h2{font-size:22px}.trend-head p{font-size:13px}
-.periods{top:70px}.periods button{min-width:52px;min-height:42px;font-size:16px}
-.avg-grid{grid-template-columns:1fr;gap:10px}.avg-card{min-height:86px;padding:13px 14px}.avg-card strong,#avgGeneral,#avgChild{font-size:25px}.stat-parts{gap:5px 10px}.avg-card span{font-size:14px}.chart-box{height:320px;padding:12px}.missing-note{font-size:14px}
-}
-.field-mode{background:#f8fafc;border-bottom:1px solid #d9e0ea;padding:14px 16px 16px}
-.field-shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);gap:12px;align-items:stretch}
-.field-head{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;align-items:flex-end}
-.field-title h2{margin:0;font-size:23px;letter-spacing:0;line-height:1.18}
-.field-title p{margin:5px 0 0;color:#667085;font-size:13px;line-height:1.45}
-.field-status{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:8px 11px;color:#344054;font-size:13px;font-weight:800;white-space:nowrap}
-.pulse{width:9px;height:9px;border-radius:50%;background:#2563eb;box-shadow:0 0 0 5px rgba(37,99,235,.13)}
-.field-map-card,.field-list-card{border:1px solid #d9e0ea;background:#fff;border-radius:8px;overflow:hidden}
-#fieldMap{height:430px;width:100%;background:#eef2f7}
-.field-list-card{display:flex;flex-direction:column;min-height:430px}
-.field-list-head{padding:12px 13px;border-bottom:1px solid #edf0f4;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.field-list-head strong{font-size:15px}
-.field-list-head span{font-size:12px;color:#667085}
-.field-list{overflow:auto;max-height:374px}
-.field-empty{padding:18px 14px;color:#667085;font-size:13px;line-height:1.55}
-.near-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px 13px;border-bottom:1px solid #edf0f4;cursor:pointer}
-.near-row:hover{background:#f8fafc}
-.near-name{font-weight:850;line-height:1.25}
-.near-meta{margin-top:3px;color:#667085;font-size:12px;line-height:1.35}
-.near-beds{text-align:right;white-space:nowrap}
-.near-beds strong{display:block;font-size:15px}
-.near-beds span{font-size:12px;color:#667085}
-.near-alert{grid-column:1/-1;color:#b42318;background:#fff5f5;border:1px solid #fecaca;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:800}
-.flex-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:12px;font-weight:900;white-space:nowrap}
-.flex-good{background:#ecfdf3;color:#027a48;border:1px solid #abefc6}
-.flex-mid{background:#fffaeb;color:#b54708;border:1px solid #fedf89}
-.flex-low{background:#fff1f3;color:#b42318;border:1px solid #fecdd3}
-.flex-face{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:900}
-.field-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.field-action{border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:7px;padding:7px 10px;font-weight:800;cursor:pointer}
-.field-action.primary{background:#182230;color:#fff;border-color:#182230}
-.radius-control{margin-top:10px;display:grid;grid-template-columns:auto minmax(160px,260px) auto;gap:9px;align-items:center;color:#344054;font-size:13px;font-weight:800}
-.radius-control input{width:100%;accent-color:#182230}
-.radius-value{min-width:45px;text-align:right}
-@media(max-width:980px){.field-shell{grid-template-columns:1fr}.field-head{align-items:flex-start;flex-direction:column}.field-status{white-space:normal}#fieldMap{height:360px}.field-list-card{min-height:0}.field-list{max-height:none}}
-@media(max-width:640px){.field-mode{padding:12px}.field-title h2{font-size:20px}#fieldMap{height:320px}.near-row{grid-template-columns:1fr}.near-beds{text-align:left}.radius-control{grid-template-columns:1fr auto}.radius-control label{grid-column:1/-1}.flex-pill{width:max-content}}
-button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-.trend-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;appearance:none}
-.trend-panel{left:8px;right:auto;top:12px;transform:none;max-height:min(720px,calc(100vh - 24px))}
-@media(max-width:980px){.trend-panel{left:8px;right:auto;top:12px;transform:none;max-height:min(720px,calc(100vh - 16px))}}
-.usage-notice{margin:12px 16px 14px;padding:12px 14px;border:1px solid #f2cf66;border-left:5px solid #d59000;border-radius:8px;background:#fff8df;color:#344054;font-size:14px;line-height:1.55}
-.usage-notice strong{display:block;margin-bottom:2px;color:#7a4d00;font-size:15px}
-.usage-notice a{color:#8a1023;font-weight:850;text-underline-offset:2px}
-@media(max-width:640px){.usage-notice{margin:10px 12px 12px;padding:11px 12px;font-size:13px}.usage-notice strong{font-size:14px}}
-</style>
+<link rel="stylesheet" href="dashboard.css?v=2">
 </head>
 <body>
-<header><h1>광주응급실·전남응급실 최근 수집 병상 현황 지도</h1><div class="sub">광주 응급실과 전남 응급실의 일반·소아 병상 현황, 포화도, 병원 위치를 확인할 수 있습니다. 데이터: 내 손안의 응급실 공개 간편조회 API. 마지막 수집 2026-12-23T10:01:47+09:00 · 병원별 추이 버튼을 누르면 약 30분 주기로 갱신되는 병상 현황과 저장된 일자별 포화도 그래프를 확인할 수 있습니다.</div></header>
-<div class="usage-notice" role="note" aria-label="병상 정보 이용 안내"><strong>⚠ 참고용 안내</strong>본 지도는 광주·전남 응급실 병상 현황의 추세 관찰을 위한 참고용입니다. 데이터는 약 30분 주기로 갱신되므로 현재 시점의 실제 가용 병상 및 수용 가능 여부와 차이가 있을 수 있습니다. 응급환자 이송·내원 전에는 <a href="https://mediboard.nemc.or.kr/" target="_blank" rel="noopener noreferrer">내 손안의 응급실에서 최신 정보 확인</a> 후, 119 또는 해당 의료기관을 통해 실제 수용 가능 여부를 반드시 확인해 주세요.</div>
-<section class="field-mode" aria-label="내 주변 응급실 현장 지도">
-  <div class="field-shell">
-    <div class="field-head">
-      <div class="field-title">
-        <h2>내 주변 응급실</h2>
-        <p>접속 위치를 자동 확인해 가까운 응급실부터 보여줍니다. 기본 반경은 10km이며 필요할 때 50km까지 넓힙니다.</p>
-        <div class="field-actions"><button id="locateAgain" class="field-action primary" type="button">현재 위치 다시 확인</button></div>
-        <div class="radius-control"><label for="radiusKm">탐색 반경</label><input id="radiusKm" type="range" min="10" max="50" step="10" value="10"><span id="radiusValue" class="radius-value">10km</span></div>
-      </div>
-      <div id="fieldStatus" class="field-status"><span class="pulse"></span><span>현재 위치 확인 중</span></div>
-    </div>
-    <div class="field-map-card"><div id="fieldMap" role="img" aria-label="현재 위치 기준 반경 50km 응급실 지도"></div></div>
-    <aside class="field-list-card" aria-label="내 주변 응급실 목록">
-      <div class="field-list-head"><strong>가까운 응급실</strong><span id="nearCount">대기 중</span></div>
-      <div id="nearList" class="field-list"><div class="field-empty">위치 권한을 확인하면 반경 50km 안 응급실을 자동으로 정렬합니다.</div></div>
-    </aside>
+<header>
+  <div class="mast">
+    <div><div class="brand"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M6 0h6v6h6v6h-6v6H6v-6H0V6h6z"/></svg> DMICU</div>
+      <h1>광주·전남 응급실 병상 현황</h1></div>
+    <div class="stamp"><div class="sub">마지막 수집 2026-12-23T10:01:47+09:00</div><div id="freshness" role="status">약 30분 주기로 갱신되는 병상 현황입니다.</div></div>
   </div>
-</section>
-<div class="wrap">
-<aside>
+  <nav aria-label="바로가기"><a href="#institutions">기관 찾기</a><a href="#nearby">내 주변 응급실</a><a href="#mapDisclosure">지역 지도</a><a href="#national">전국 포화 현황</a></nav>
+</header>
+<main>
+<div class="usage-notice" role="note" aria-label="병상 정보 이용 안내">
+  <div><strong>참고용 안내</strong> 남은 병상 수는 환자 수용 가능 여부와 다릅니다. 이송·내원 전 119 또는 해당 병원에 실제 수용 가능 여부를 반드시 확인하세요.</div>
+  <a href="https://mediboard.nemc.or.kr/" target="_blank" rel="noopener noreferrer">내 손안의 응급실 원자료 ↗</a>
+</div>
+<section aria-label="광주·전남 전체 요약">
 <div class="cards">
 <div class="card"><strong>59</strong><span>응급의료기관 등<br>광주 21 / 전남 38</span></div>
 <div class="card"><strong>남은 493 / 전체 602</strong><span>일반 응급실 유효 보고 58곳 합계/전체 병상<br>최근 수집 포화 18.1% · 원천값 확인 1곳</span></div>
 <div class="card"><strong>남은 22 / 전체 25</strong><span>소아 응급실 유효 보고 7곳 합계/전체 병상<br>최근 수집 포화 12.0%</span></div>
 <div class="card"><strong>A 10 / B 32 / C 15</strong><span>2024 평가등급<br>미분류 2</span></div>
 </div>
-<button class="nat-jump" id="natJump" hidden type="button"></button>
-<div class="section"><h2>기관 목록</h2><div class="filters"><button class="filter active" data-region="all">전체</button><button class="filter" data-region="광주">광주</button><button class="filter" data-region="전남">전남</button><span class="label" style="margin-left:8px;color:#667085;font-size:13px;font-weight:600;align-self:center">정렬</span><button class="sortbtn active" data-sort="default">기본</button><button class="sortbtn" data-sort="sat">포화도순</button></div><p class="note">표의 병상 수는 마지막 수집 시점의 남은 병상/전체 병상입니다. 포화도는 0≤남은 병상≤전체 병상인 유효 보고만 (전체-남은 병상)/전체 병상으로 계산하며, 실제 수용 가능 여부를 의미하지 않습니다. 음수 또는 전체보다 큰 남은 병상은 원천값을 그대로 표시하되 통계·정렬·그래프에서 제외합니다. 소아 병상 값이 비어 있으면 미운영 또는 미수집일 수 있으며 이상값으로 집계하지 않습니다. 기간 통계에는 하루 2회 이상 반복 수집된 일평균만 사용하고, 과거 단일 스냅샷은 그래프의 참고 점으로만 표시합니다. 2026년 7월 30일 이후 새 기록은 한국시간(KST) 날짜로 집계하며, 이전 UTC 일경계 기록은 품질 안내에 별도 표시합니다.</p></div>
-<div class="table-wrap"><table><thead><tr><th>지역</th><th>기관</th><th>유형</th><th>상태</th><th>일반</th><th>소아</th></tr></thead><tbody id="tbody"></tbody></table></div>
-</aside>
+</section>
+<section class="field-mode" id="nearby" aria-label="내 주변 응급실 현장 지도">
+  <div class="field-shell">
+    <div class="field-head">
+      <div class="field-title">
+        <h2>내 주변 응급실</h2>
+        <p>일반 병상 기준 · 가까운 순서로 표시합니다.</p>
+        <div class="tools"><button id="locateAgain" class="field-action primary" type="button">내 위치 확인</button>
+        <div class="radius-control"><label for="radiusKm">반경</label><input id="radiusKm" type="range" min="10" max="50" step="10" value="10"><span id="radiusValue" class="radius-value">10km</span></div></div>
+      </div>
+      <div id="fieldStatus" class="field-status"><span class="pulse"></span><span>현재 위치 확인 중</span></div>
+    </div>
+    <div class="field-map-card"><div id="fieldMap" aria-label="내 주변 응급실 지도"></div></div>
+    <aside class="field-list-card" aria-label="내 주변 응급실 목록">
+      <div class="field-list-head"><strong>가까운 응급실</strong><span id="nearCount">대기 중</span></div>
+      <div id="nearList" class="field-list"><div class="field-empty">위치 확인 후 주변 응급실을 표시합니다.</div></div>
+    </aside>
+  </div>
+</section>
+<section id="institutions">
+  <div class="section-head"><h2>기관 목록 <span id="matchCount" role="status"></span></h2>
+    <input type="search" id="hospitalSearch" placeholder="병원명 또는 주소 검색" aria-label="병원명 또는 주소 검색">
+  </div>
+  <div class="filters">
+    <div role="group" aria-label="지역 선택"><button class="filter active" data-region="all">전체</button><button class="filter" data-region="광주">광주</button><button class="filter" data-region="전남">전남</button></div>
+    <div role="group" aria-label="정렬 기준"><button class="sortbtn active" data-sort="default">기본</button><button class="sortbtn" data-sort="sat">일반 포화도순</button><button class="sortbtn" data-sort="child">소아 포화도순</button></div>
+    <label class="check"><input type="checkbox" id="qualityOnly">일반 병상 확인 필요</label>
+  </div>
+  <details class="guide"><summary>남은 병상 / 전체 병상 · 표시 기준 보기</summary>
+    <p>포화도는 (전체 − 남은 병상) ÷ 전체 × 100입니다. 남은 병상이 0개면 포화도는 100%입니다. 음수 또는 전체를 초과한 값은 원자료를 표시하고 포화도 산정과 집계에서 제외합니다.</p>
+    <p>소아 병상 정보가 없으면 미운영인지 미수집인지 구분할 수 없습니다. 전체가 0으로 보고된 경우와 구분해 표시합니다. 상단 요약은 검색·필터와 무관한 광주·전남 전체 기준입니다.</p>
+    <p>작은 그래프는 오늘을 제외한 최근 20일간 일반 병상 일평균입니다. 한국시간 기준 하루 2회 이상 유효한 관측이 있는 날만 통계에 포함합니다. 등급은 2024년 응급의료기관 평가 기준입니다.</p>
+  </details>
+  <div class="table-wrap"><table><thead><tr><th>지역</th><th>기관명 · 유형</th><th>일반 병상</th><th>소아 병상</th><th>일반 포화도 · 20일</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <button id="natJump" hidden type="button"></button>
+</section>
 <section class="map-section" aria-label="광주·전남 응급의료기관 위치 지도">
 <details class="map-disclosure" id="mapDisclosure" open>
-<summary><span>지도는 따로 보기<span class="map-kicker">병상 목록을 먼저 읽고, 필요할 때 위치만 펼쳐 확인합니다.</span></span></summary>
+<summary>광주·전남 기관 위치 <span class="map-kicker">색상은 2024년 평가등급 기준</span></summary>
 <div class="map-shell"><div id="map"></div></div>
 </details>
 </section>
-</div>
 <section class="national" id="national" aria-label="전국 응급실 포화 현황">
 <div class="nat-head"><h2>전국 응급실 포화 현황</h2><div class="nat-sub" id="natSub">불러오는 중…</div></div>
 <div class="nat-controls"><span class="label">포화도 기준</span><button class="nat-th active" data-th="80">80% 이상</button><button class="nat-th" data-th="90">90% 이상</button><button class="nat-th" data-th="100">100% 이상</button></div>
 <div class="nat-table-wrap"><table class="nat"><thead><tr><th>시도</th><th>기관</th><th>남은/전체</th><th>일반 포화도</th></tr></thead><tbody id="natBody"></tbody></table></div>
 <p class="note nat-note">일반 응급실 병상 기준입니다. 원천 API의 남은 병상이 음수이거나 전체 병상보다 크면 원천값과 ‘확인 필요’를 그대로 표시하고 포화도·순위·집계·그래프에서는 제외합니다. 이 값은 실제 초과수용 또는 보고 이상 가능성이 있으므로 기관 확인 없이 원인을 단정하지 않습니다. 병상 규모가 작은 기관은 환자 1명의 변동에도 포화도가 크게 움직이므로 남은/전체 병상 수와 함께 해석해야 합니다. 광주·전남 소재 기관은 좌측 적색 표시로 구분합니다.</p>
 </section>
+</main>
 <div id="trendBackdrop" class="trend-backdrop" aria-hidden="true"></div>
 <section id="trendPanel" class="trend-panel" aria-label="병원별 병상 포화도 추이" role="dialog" aria-modal="true">
   <div class="trend-head"><div><h2 id="trendTitle">병상 포화도 추이</h2><p id="trendMeta"></p></div><button class="close-btn" id="closeTrend" aria-label="병상 포화도 추이 닫기">닫기 ×</button></div>
   <div class="trend-body">
+    <label class="check chart-range"><input id="showRanges" type="checkbox">일별 최저·최고 표시</label>
     <div class="periods"><button data-days="7" aria-pressed="false">7일</button><button data-days="30" class="active" aria-pressed="true">30일</button><button data-days="90" aria-pressed="false">90일</button><button data-days="all" aria-pressed="false">전체</button></div>
     <div class="chart-box"><canvas id="trendChart"></canvas></div>
     <div id="missingNote" class="missing-note"></div>
-    <div class="avg-grid"><div class="avg-card"><strong id="currentGeneralBeds">-</strong><span>현재 일반 병상: 사용 중 / 빈(또는 초과) / 전체</span></div><div class="avg-card"><strong id="currentChildBeds">-</strong><span>현재 소아 병상: 사용 중 / 빈(또는 초과) / 전체</span></div><div class="avg-card"><strong id="riskSignal">-</strong><span>KST 완료일 30개 기준 탐색 신호(공식 임계값 아님)</span></div><div class="avg-card"><strong id="avgGeneral">-</strong><span>KST 완료일 일평균 일반 통계</span></div><div class="avg-card"><strong id="avgChild">-</strong><span>KST 완료일 일평균 소아 통계</span></div><div class="avg-card"><strong id="latestDate">-</strong><span>최근 저장 일자</span></div></div>
+    <div class="avg-grid"><div class="avg-card"><strong id="currentGeneralBeds">-</strong><span>일반 · 사용 중 / 남은 병상 / 전체</span></div><div class="avg-card"><strong id="currentChildBeds">-</strong><span>소아 · 사용 중 / 남은 병상 / 전체</span></div><div class="avg-card"><strong id="riskSignal">-</strong><span>KST 완료일 30개 기준 탐색 신호(공식 임계값 아님)</span></div><div class="avg-card"><strong id="avgGeneral">-</strong><span>일반 · 일평균의 평균 / 관측 최저·최고</span></div><div class="avg-card"><strong id="avgChild">-</strong><span>소아 · 일평균의 평균 / 관측 최저·최고</span></div><div class="avg-card"><strong id="latestDate">-</strong><span>최근 저장 일자</span></div></div>
   </div>
 </section>
 <script>
@@ -258,24 +111,69 @@ const NATMETA=[{"schema_version":3,"collector_version":3,"source_name":"NEMC 내
 const gradeColor={A:'#198754',B:'#d59000',C:'#d92d20','-':'#667085'};
 const classRadius={trauma:15,regional:13,local_center:11,local:8,unknown:7};
 let activeRegion='all';let activeDays=30;let activeCode=null;let trendChart=null;let sortMode='default';
-function validBed(a,t){return Number.isFinite(a)&&Number.isFinite(t)&&t>0&&a>=0&&a<=t}
+function validBed(a,t){return Number.isSafeInteger(a)&&Number.isSafeInteger(t)&&t>0&&a>=0&&a<=t}
 function inactiveBed(a,t){return t===0&&(a==null||a===0)}
 function invalidBed(a,t){return a!=null&&t!=null&&!inactiveBed(a,t)&&!validBed(a,t)}
 function validSat(v){return Number.isFinite(v)&&v>=0&&v<=100}
-function bedText(a,t){if(inactiveBed(a,t))return '운영 병상 없음';if(a==null||!t)return '미수집';if(!validBed(a,t))return `원천 ${a}/${t} · 확인 필요`;return `${a}/${t}`}
-function satText(v,a=null,t=null){if(inactiveBed(a,t))return '산정 대상 없음';if(invalidBed(a,t)||!validSat(v))return v==null&&!invalidBed(a,t)?'미수집':'포화도 산정 제외';return `포화 ${v}%`}
+function bedText(a,t){
+  if(inactiveBed(a,t))return '전체 0병상 보고';
+  if(invalidBed(a,t))return '원천 '+a+'/'+t+' · 확인 필요';
+  if(!validBed(a,t))return '미수집';
+  return a+'/'+t;
+}
+function satText(v,a,t){
+  if(inactiveBed(a,t))return '산정 대상 없음';
+  if(invalidBed(a,t))return '포화도 산정 제외';
+  const sat=snapshotSat(a,t);
+  return sat==null?'미수집':'포화 '+sat+'%';
+}
 function satLevel(v){if(!validSat(v))return 'gray';if(v>=80)return 'red';if(v>=60)return 'yellow';return 'green'}
-function statusText(v){if(!validSat(v))return '확인 필요';if(v>=80)return '포화';if(v>=60)return '주의';return '여유'}
-function overallSat(r){const vals=[r.general_saturation,r.child_saturation].filter(validSat);if(!vals.length)return null;return Math.max(...vals)}
-function hasInvalidBedReport(r){return invalidBed(r.general_available,r.general_total)||invalidBed(r.child_available,r.child_total)}
-function statusAvailabilityText(r){if(hasInvalidBedReport(r))return '원천값 확인';const generalValid=validBed(r.general_available,r.general_total);const childValid=validBed(r.child_available,r.child_total);const useChild=childValid&&(!generalValid||r.child_saturation>r.general_saturation);const available=useChild?r.child_available:r.general_available;const total=useChild?r.child_total:r.general_total;if(inactiveBed(available,total))return '운영 병상 없음';if(available==null||!total)return '병상 미수집';return `남은 ${available}개`}
-function statusPill(r){const invalid=hasInvalidBedReport(r);const v=invalid?null:overallSat(r);const level=satLevel(v);return `<span class="status-pill status-${level}"><span class="status-dot"></span>${statusAvailabilityText(r)}</span>`}
-function messageBadge(r){return r.message_count>0?`<button class="message-badge" data-message="${esc(r.code)}">제한 ${r.message_count}건</button>`:''}
+function bedStats(rows,kind){
+  const out={available:0,total:0,valid:0,invalid:0,missing:0,inactive:0};
+  for(const row of rows){
+    const a=row[kind+'_available'],t=row[kind+'_total'];
+    if(validBed(a,t)){out.valid++;out.available+=a;out.total+=t}
+    else if(inactiveBed(a,t))out.inactive++;
+    else if(invalidBed(a,t))out.invalid++;
+    else out.missing++;
+  }
+  out.saturation=snapshotSat(out.available,out.total);
+  return out;
+}
+function bedCard(kind,label){
+  const s=bedStats(DATA,kind);
+  const pct=s.valid?'포화 '+s.saturation+'%':'산정 불가';
+  const count=s.valid?s.available+' <small>/ '+s.total+'개</small>':'정보 없음';
+  const issues=[];
+  if(s.invalid)issues.push('원천값 확인 '+s.invalid+'곳');
+  if(s.missing&&kind==='general')issues.push('미수집 '+s.missing+'곳');
+  if(s.inactive)issues.push('전체 0병상 '+s.inactive+'곳');
+  return '<div class="card"><span class="caption">'+label+' 병상 <small>'+pct+'</small></span>'+
+    '<strong>'+count+'</strong><span>남은 / 전체 · 유효 '+s.valid+'곳</span>'+
+    (issues.length?'<span class="warning">'+issues.join(' · ')+'</span>':'')+
+    (kind==='child'&&s.missing?'<span>정보 없음 '+s.missing+'곳 · 미운영 여부 미확인</span>':'')+'</div>';
+}
+function renderSummary(){
+  const count=region=>DATA.filter(r=>r.region===region).length;
+  const others=DATA.length-count('광주')-count('전남');
+  document.querySelector('.cards').innerHTML='<div class="card"><span class="caption">전체 기관</span><strong>'+
+    DATA.length+'<small>곳</small></strong><span>광주 '+count('광주')+' · 전남 '+count('전남')+
+    (others?' · 기타 '+others:'')+'</span></div>'+bedCard('general','일반')+bedCard('child','소아');
+}
+function bedCell(a,t,kind){
+  if(invalidBed(a,t))return '<div class="warning">'+esc(bedText(a,t))+'</div><div class="sat">포화도 산정 제외</div>';
+  if(inactiveBed(a,t))return '<span class="no-data">전체 0병상 보고</span>';
+  if(!validBed(a,t))return '<span class="no-data">'+(kind==='child'?'정보 없음':'미수집')+
+    (a==null&&t>0?' · 전체 '+t+'개':'')+'</span>';
+  const v=snapshotSat(a,t),level=satLevel(v);
+  return '<div class="beds">'+a+' <small>/ '+t+'</small></div><div class="bar" aria-hidden="true"><div class="fill fill-'+level+
+    '" style="width:'+v+'%"></div></div><div class="sat sat-'+level+'">포화 '+v+'%</div>';
+}
+function messageBadge(r){return r.message_count>0?`<button class="message-badge" data-message="${esc(r.code)}" aria-expanded="false">제한·공지 ${r.message_count}건</button>`:''}
 function messageList(r){if(!r.messages||!r.messages.length)return '';return `<div class="message-list" id="msg-${esc(r.code)}">${r.messages.map((m,i)=>`<div class="message-item"><span class="message-meta">${i+1}. ${esc(m.group)}${m.category?' · '+esc(m.category):''}${m.reason?' · '+esc(m.reason):''}${m.detail?' · '+esc(m.detail):''}</span>${esc(m.message)}</div>`).join('')}</div>`}
-function bar(v,a=null,t=null){const w=validSat(v)?v:0;const level=satLevel(v);return`<div class="bar"><div class="fill fill-${level}" style="width:${w}%"></div></div><div class="sat">${satText(v,a,t)}</div>`}
 function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function gradeBadge(g){const cls=['A','B','C'].includes(g)?g:'unk';return`<span class="badge ${cls}" title="2024 응급의료기관 평가등급">평가 ${esc(g)}</span>`}
-function miniTrend(code){const days=20;const dates=dateRange(days);const byDate=new Map(HISTORY.filter(h=>h.code===code).map(h=>[h.date,h]));const values=dates.map(d=>analysisValue(byDate.get(d),'general'));let drawing=false;const points=values.map((v,i)=>{if(v==null){drawing=false;return null}const point={x:Math.round(i*(100/(days-1))*10)/10,y:Math.round((22-(Math.max(0,Math.min(120,v))/120)*18)*10)/10,v,cmd:drawing?'L':'M'};drawing=true;return point});const valid=points.filter(Boolean);if(valid.length<2)return `<div class="mini-trend"><svg viewBox="0 0 100 22" aria-hidden="true"><line class="axis" x1="0" y1="21" x2="100" y2="21"></line></svg><div class="mini-trend-meta">20일 중 ${valid.length}일<br>축적 중</div></div>`;const path=valid.map(p=>`${p.cmd}${p.x} ${p.y}`).join(' ');const last=valid.at(-1);const vals=valid.map(p=>p.v);const avgVal=avg(vals);const maxValue=Math.max(...vals);const cls=satLevel(last.v)==='red'?'hot':satLevel(last.v)==='yellow'?'warn':satLevel(last.v)==='green'?'ok':'';return `<div class="mini-trend" title="최근 20일 중 반복관측 일평균이 있는 날짜만 표시"><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><line class="axis" x1="0" y1="21" x2="100" y2="21"></line><line class="threshold" x1="0" y1="10" x2="100" y2="10"></line><path class="spark ${cls}" d="${path}"></path><circle class="dot-last ${cls}" cx="${last.x}" cy="${last.y}" r="1.9"></circle></svg><div class="mini-trend-meta">20일 중 ${valid.length}일<br>평균 ${avgVal??'-'} · 최고 ${Math.round(maxValue)}</div></div>`}
+function miniTrend(code){const days=20;const dates=completedDateRange(days);const byDate=new Map(HISTORY.filter(h=>h.code===code).map(h=>[h.date,h]));const values=dates.map(d=>kstAnalysisValue(byDate.get(d),'general'));let drawing=false;const points=values.map((v,i)=>{if(v==null){drawing=false;return null}const point={x:Math.round(i*(100/(days-1))*10)/10,y:Math.round((22-(Math.max(0,Math.min(120,v))/120)*18)*10)/10,v,cmd:drawing?'L':'M'};drawing=true;return point});const valid=points.filter(Boolean);if(valid.length<2)return `<div class="mini-trend"><svg viewBox="0 0 100 22" aria-hidden="true"><line class="axis" x1="0" y1="21" x2="100" y2="21"></line></svg><div class="mini-trend-meta">일반 ${valid.length}/20일 · 축적 중</div></div>`;const path=valid.map(p=>`${p.cmd}${p.x} ${p.y}`).join(' ');const last=valid.at(-1);const vals=valid.map(p=>p.v);const avgVal=avg(vals);const maxValue=Math.max(...vals);const cls=satLevel(last.v)==='red'?'hot':satLevel(last.v)==='yellow'?'warn':satLevel(last.v)==='green'?'ok':'';return `<div class="mini-trend" title="오늘 제외 · 일반 병상 일평균 기준"><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><line class="axis" x1="0" y1="21" x2="100" y2="21"></line><line class="threshold" x1="0" y1="10" x2="100" y2="10"></line><path class="spark ${cls}" d="${path}"></path><circle class="dot-last ${cls}" cx="${last.x}" cy="${last.y}" r="1.9"></circle></svg><div class="mini-trend-meta">일반 ${valid.length}/20일<br>평균 ${avgVal}% · 최고 ${maxValue}%</div></div>`}
 function isIsoDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(String(value||''))}
 function addIsoDays(iso,delta){if(!isIsoDate(iso))return null;const d=new Date(`${iso}T00:00:00Z`);d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10)}
 function isoRange(start,end){if(!isIsoDate(start)||!isIsoDate(end)||start>end)return [];const out=[];for(let value=start;value<=end;value=addIsoDays(value,1))out.push(value);return out}
@@ -305,38 +203,209 @@ function maxVal(values){const nums=values.filter(v=>v!=null&&!Number.isNaN(v));r
 function statText(avgValue,minValue,maxValue){if(avgValue==null)return '-';return `평균 ${fmtPct(avgValue)} · 최저 ${fmtPct(minValue)} · 최고 ${fmtPct(maxValue)}`}
 function statHtml(avgValue,minValue,maxValue){if(avgValue==null)return '-';return `<span class="stat-parts"><b><em>평균</em>${fmtPct(avgValue)}</b><b><em>최저</em>${fmtPct(minValue)}</b><b><em>최고</em>${fmtPct(maxValue)}</b></span>`}
 function risk(avg30,kstCount,required=30){if(avg30==null||kstCount<required)return `산정 보류 (KST ${kstCount}/${required}일)`;if(avg30>=80)return '탐색 신호: 상시 포화 위험';if(avg30>=60)return '탐색 신호: 주의';return '탐색 신호: 여유'}
-function bedDetail(a,t){if(a==null||!t)return '미수집';if(!validBed(a,t))return `원천 남은 병상 ${a} / 전체 ${t} · 통계 제외`;return `${t-a} / ${a} / ${t}`}
-function bedBreakdown(a,t){if(a==null||!t)return '병상 정보 없음';if(!validBed(a,t))return `원천 남은 병상 ${a} / 전체 ${t} · 확인 필요`;return `사용 중 ${t-a} / 빈 ${a} / 전체 ${t}`}
+function bedDetail(a,t){if(inactiveBed(a,t))return '전체 0병상 보고';if(a==null||t==null)return '미수집';if(!validBed(a,t))return `원천 남은 병상 ${a} / 전체 ${t} · 통계 제외`;return `${t-a} / ${a} / ${t}`}
+function bedBreakdown(a,t){if(inactiveBed(a,t))return '전체 0병상 보고';if(a==null||t==null)return '병상 정보 없음';if(!validBed(a,t))return `원천 남은 병상 ${a} / 전체 ${t} · 확인 필요`;return `사용 중 ${t-a} / 빈 ${a} / 전체 ${t}`}
 function latestRecord(code){return HISTORY.filter(h=>h.code===code).sort((a,b)=>a.date.localeCompare(b.date)).at(-1)||DATA.find(r=>r.code===code)}
 let map=null;let group=null;const markers=[];let activeTrendScope='local';let fieldMap=null;let fieldGroup=null;let fieldUserMarker=null;let fieldRadius=null;let fieldPosition=null;let fieldRadiusKm=10;const fieldMarkers=[];
 function syncMapRegion(region='all'){if(!map||!group)return;group.clearLayers();markers.forEach(m=>{if(region==='all'||m.row.region===region)m.addTo(group)});if(group.getLayers().length)map.fitBounds(group.getBounds().pad(0.12))}
-function initMap(){const mapEl=document.getElementById('map');if(typeof L==='undefined'){mapEl.innerHTML='<div style="padding:22px;color:#667085;font-size:14px;line-height:1.5">지도 라이브러리를 불러오지 못했습니다. 기관 목록과 병상 정보는 정상 표시됩니다. 네트워크 연결 후 새로고침하면 지도가 표시됩니다.</div>';return}map=L.map('map',{preferCanvas:true}).setView([34.9,126.8],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);group=L.featureGroup().addTo(map);DATA.forEach(r=>{const color=gradeColor[r.grade]||'#667085';const marker=L.circleMarker([r.lat,r.lon],{radius:classRadius[r.classCode]||8,color:'#334155',weight:1.3,fillColor:color,fillOpacity:.86});marker.bindPopup(`<div class="popup"><h3>${esc(r.name)}</h3><p>${esc(r.region)} · ${esc(r.type)} · 2024 평가 ${esc(r.grade)}</p><p>일반 ${bedText(r.general_available,r.general_total)} / ${satText(r.general_saturation,r.general_available,r.general_total)}</p><p>소아 ${bedText(r.child_available,r.child_total)} / ${satText(r.child_saturation,r.child_available,r.child_total)}</p><button class="trend-btn" onclick="openTrend('${esc(r.code)}')">포화도 추이 보기</button></div>`);marker.row=r;marker.addTo(group);markers.push(marker)});if(group.getLayers().length)map.fitBounds(group.getBounds().pad(0.12));const legend=L.control({position:'bottomright'});legend.onAdd=function(){const div=L.DomUtil.create('div','legend');div.innerHTML='<b>2024 평가등급</b><br><span class="dot" style="background:#198754"></span>A등급<br><span class="dot" style="background:#d59000"></span>B등급<br><span class="dot" style="background:#d92d20"></span>C등급<br><span class="dot" style="background:#667085"></span>미분류<br><span class="sub">원 크기: 기관 유형</span>';return div};legend.addTo(map)}
+function initMap(){const mapEl=document.getElementById('map');if(typeof L==='undefined'){mapEl.innerHTML='<div style="padding:22px;color:#667085;font-size:14px;line-height:1.5">지도 라이브러리를 불러오지 못했습니다. 기관 목록과 병상 정보는 정상 표시됩니다. 네트워크 연결 후 새로고침하면 지도가 표시됩니다.</div>';return}map=L.map('map',{preferCanvas:true}).setView([34.9,126.8],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);group=L.featureGroup().addTo(map);DATA.forEach(r=>{if(r.lat==null||r.lon==null)return;const color=gradeColor[r.grade]||'#667085';const marker=L.circleMarker([r.lat,r.lon],{radius:classRadius[r.classCode]||8,color:'#334155',weight:1.3,fillColor:color,fillOpacity:.86});marker.bindPopup(`<div class="popup"><h3>${esc(r.name)}</h3><p>${esc(r.region)} · ${esc(r.type)} · 2024 평가 ${esc(r.grade)}</p><p>일반 ${bedText(r.general_available,r.general_total)} / ${satText(r.general_saturation,r.general_available,r.general_total)}</p><p>소아 ${bedText(r.child_available,r.child_total)} / ${satText(r.child_saturation,r.child_available,r.child_total)}</p><button class="trend-btn" data-field-trend="${esc(r.code)}">포화도 추이 보기</button></div>`);bindFieldPopupTrend(marker);marker.row=r;marker.addTo(group);markers.push(marker)});if(group.getLayers().length)map.fitBounds(group.getBounds().pad(0.12));const legend=L.control({position:'bottomright'});legend.onAdd=function(){const div=L.DomUtil.create('div','legend');div.innerHTML='<b>2024 평가등급</b><br><span class="dot" style="background:#198754"></span>A등급<br><span class="dot" style="background:#d59000"></span>B등급<br><span class="dot" style="background:#d92d20"></span>C등급<br><span class="dot" style="background:#667085"></span>미분류<br><span class="sub">원 크기: 기관 유형</span>';return div};legend.addTo(map)}
 function setFieldStatus(text,tone='blue'){const el=document.getElementById('fieldStatus');if(!el)return;const colors={blue:'#2563eb',green:'#198754',red:'#d92d20',gray:'#667085',yellow:'#d59000'};el.innerHTML=`<span class="pulse" style="background:${colors[tone]||colors.blue};box-shadow:0 0 0 5px ${tone==='red'?'rgba(217,45,32,.13)':tone==='green'?'rgba(25,135,84,.13)':'rgba(37,99,235,.13)'}"></span><span>${esc(text)}</span>`}
 function distanceKm(a,b,c,d){const R=6371;const toRad=x=>x*Math.PI/180;const dLat=toRad(c-a);const dLon=toRad(d-b);const lat1=toRad(a);const lat2=toRad(c);const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
-function snapshotSat(a,t){if(!validBed(a,t))return null;const value=(t-a)/t*1000;const floor=Math.floor(value);return (value-floor===0.5?(floor%2===0?floor:floor+1):Math.round(value))/10}
-function currentNationalRows(){const byCode=new Map();const latestDate=NATIONAL_HISTORY.reduce((d,h)=>String(h.date)>d?String(h.date):d,'');for(const h of NATIONAL_HISTORY){if(h.lat==null||h.lon==null||h.date!==latestDate)continue;const prev=byCode.get(h.code);if(!prev||String(h.updated_at||'')>String(prev.updated_at||''))byCode.set(h.code,{...h,saturation:snapshotSat(h.available,h.total)})}for(const r of DATA){if(r.lat==null||r.lon==null)continue;byCode.set(r.code,{date:todayIso(),region:r.region,code:r.code,name:r.name,type:r.type,available:r.general_available,total:r.general_total,saturation:snapshotSat(r.general_available,r.general_total),message_count:r.message_count,lat:r.lat,lon:r.lon,address:r.address,updated_at:''})}return [...byCode.values()]}
+function snapshotSat(a,t){
+  if(!validBed(a,t))return null;
+  const n=(t-a)*1000, q=Math.floor(n/t), doubled=2*(n%t);
+  return (q+Number(doubled>t||(doubled===t&&q%2===1)))/10;
+}
+function nationalSnapshot(code){
+  const meta=NATMETA[0];
+  if(!meta?.captured)return null;
+  const row=NATIONAL_HISTORY.find(h=>h.code===code&&h.updated_at===meta.captured);
+  return row?{...row,saturation:snapshotSat(row.available,row.total)}:null;
+}
+function currentNationalRows(){
+  const byCode=new Map(),meta=NATMETA[0];
+  // A daily history contains the union of all hospitals seen that day.
+  // Only rows observed in the exact last complete run are current.
+  if(meta?.captured&&meta.snapshot_status!=='stale_partial_failure'){
+    for(const h of NATIONAL_HISTORY){
+      if(h.updated_at!==meta.captured||h.lat==null||h.lon==null||['광주','전남'].includes(h.region))continue;
+      byCode.set(h.code,{...h,saturation:snapshotSat(h.available,h.total)});
+    }
+  }
+  for(const r of DATA){
+    byCode.delete(r.code);
+    if(r.lat==null||r.lon==null)continue;
+    byCode.set(r.code,{region:r.region,code:r.code,name:r.name,type:r.type,available:r.general_available,
+      total:r.general_total,saturation:snapshotSat(r.general_available,r.general_total),
+      message_count:r.message_count,lat:r.lat,lon:r.lon,address:r.address});
+  }
+  return [...byCode.values()];
+}
 function fieldColor(row){const level=satLevel(row.saturation);return level==='red'?'#d92d20':level==='yellow'?'#d59000':level==='green'?'#198754':'#667085'}
-function flexibility(row){if(invalidBed(row.available,row.total))return{cls:'low',face:'?_?',label:'원천값 확인 필요'};if(inactiveBed(row.available,row.total))return{cls:'mid',face:'—',label:'운영 병상 없음'};if(!validBed(row.available,row.total))return{cls:'mid',face:'?',label:'병상 미수집 · 확인 필요'};const sat=snapshotSat(row.available,row.total);const msg=row.message_count||0;if(sat>=80||row.available<=0||msg>=5)return{cls:'low',face:'>_<',label:'병상자료상 혼잡'};if(sat>=60||msg>0)return{cls:'mid',face:'-_-',label:'병상자료상 주의'};return{cls:'good',face:'^^',label:'병상자료상 여유'}}
-function flexPill(row){const f=flexibility(row);return `<span class="flex-pill flex-${f.cls}" title="최근 수집 병상과 제한/공지 건수를 함께 본 참고 지표이며 실제 수용 가능 여부를 의미하지 않습니다"><span class="flex-face">${f.face}</span>${f.label}</span>`}
-function openAnyTrend(code){if(NATIONAL_HISTORY.some(h=>h.code===code))openNationalTrend(code);else openTrend(code)}
+function flexibility(row){
+  const a=row.available,t=row.total;
+  if(invalidBed(a,t))return {cls:'low',label:'원천값 확인 필요'};
+  if(inactiveBed(a,t))return {cls:'gray',label:'전체 0병상 보고'};
+  if(!validBed(a,t))return {cls:'gray',label:'병상 미수집'};
+  const sat=snapshotSat(a,t);
+  return {cls:sat>=80?'low':sat>=60?'mid':'good',label:a===0?'남은 병상 없음':'일반 포화도 '+sat+'%'};
+}
+function flexPill(row){
+  const f=flexibility(row);
+  return '<span class="flex-pill flex-'+f.cls+'">'+f.label+'</span>';
+}
+function openAnyTrend(code){
+  if(DATA.some(r=>r.code===code))openTrend(code);
+  else openNationalTrend(code);
+}
 function nearbyCountText(total,radius=fieldRadiusKm,limit=18){if(!total)return'0곳';const shown=Math.min(total,limit);return total>shown?`${total}곳 중 가까운 ${shown}곳 표시 · 반경 ${radius}km`:`${total}곳 · 반경 ${radius}km`}
-function renderNearbyRows(rows){const list=document.getElementById('nearList');const count=document.getElementById('nearCount');if(!list||!count)return;count.textContent=nearbyCountText(rows.length);if(!rows.length){list.innerHTML=`<div class="field-empty">반경 ${fieldRadiusKm}km 안에서 좌표와 병상값이 확인된 응급실이 없습니다. 반경을 넓히거나 현재 위치를 다시 확인하세요.</div>`;return}list.innerHTML=rows.slice(0,18).map(r=>`<div class="near-row" data-near="${esc(r.code)}"><div><div class="near-name">${esc(r.name)}</div><div class="near-meta">${esc(r.region)} · ${esc(r.type)} · ${r.distance.toFixed(1)}km</div></div><div class="near-beds"><strong>${bedText(r.available,r.total)}</strong><span>${satText(r.saturation,r.available,r.total)}</span></div>${flexPill(r)}${r.message_count>0?`<div class="near-alert">제한/공지 ${r.message_count}건 · 상세 추이에서 확인</div>`:''}</div>`).join('');[...list.querySelectorAll('[data-near]')].forEach(el=>el.addEventListener('click',()=>{const marker=fieldMarkers.find(m=>m.row.code===el.dataset.near);if(marker&&fieldMap){fieldMap.setView(marker.getLatLng(),13);marker.openPopup()}}))}
+function renderNearbyRows(rows){
+  const list=document.getElementById('nearList'),count=document.getElementById('nearCount');
+  count.textContent=nearbyCountText(rows.length);
+  if(!rows.length){list.innerHTML='<div class="field-empty">반경 '+fieldRadiusKm+'km 안에 표시할 기관이 없습니다. 반경을 넓혀 보세요.</div>';return}
+  list.innerHTML=rows.slice(0,18).map(r=>
+    '<button class="near-row" type="button" data-near="'+esc(r.code)+'"><span><span class="near-name">'+esc(r.name)+
+    '</span><span class="near-meta">'+r.distance.toFixed(1)+'km · '+esc(r.region)+' · '+esc(r.type)+'</span></span>'+
+    '<span class="near-beds"><strong>'+bedText(r.available,r.total)+'</strong>'+(validBed(r.available,r.total)?flexPill(r):'')+'</span>'+
+    (r.message_count>0?'<span class="near-alert">제한·공지 '+r.message_count+'건 · 원자료 확인</span>':'')+'</button>'
+  ).join('');
+  list.querySelectorAll('[data-near]').forEach(el=>el.addEventListener('click',()=>{
+    const marker=fieldMarkers.find(m=>m.row.code===el.dataset.near);
+    if(marker&&fieldMap){
+      fieldMap.setView(marker.getLatLng(),13);marker.openPopup();
+      document.getElementById('fieldMap').scrollIntoView({block:'nearest'});
+    }
+  }));
+}
 function bindFieldPopupTrend(marker){marker.on('popupopen',e=>{const btn=e.popup.getElement()?.querySelector('button[data-field-trend]');if(btn)btn.addEventListener('click',ev=>{ev.stopPropagation();openAnyTrend(btn.dataset.fieldTrend)})})}
-function renderFieldResults(pos){if(!fieldMap||!fieldGroup)return;fieldPosition=pos;const lat=pos.coords.latitude;const lon=pos.coords.longitude;const accuracy=Math.round(pos.coords.accuracy||0);const radiusMeters=fieldRadiusKm*1000;fieldGroup.clearLayers();fieldMarkers.length=0;if(fieldUserMarker)fieldUserMarker.remove();if(fieldRadius)fieldRadius.remove();fieldUserMarker=L.circleMarker([lat,lon],{radius:8,color:'#1d4ed8',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(fieldMap).bindPopup('현재 위치');fieldRadius=L.circle([lat,lon],{radius:radiusMeters,color:'#2563eb',weight:1,fillColor:'#2563eb',fillOpacity:.04}).addTo(fieldMap);const rows=currentNationalRows().map(r=>({...r,distance:distanceKm(lat,lon,Number(r.lat),Number(r.lon))})).filter(r=>isFinite(r.distance)&&r.distance<=fieldRadiusKm).sort((a,b)=>a.distance-b.distance||((a.saturation??999)-(b.saturation??999)));rows.forEach(r=>{const marker=L.circleMarker([r.lat,r.lon],{radius:r.type&&r.type.includes('센터')?8:6,color:'#334155',weight:1.1,fillColor:fieldColor(r),fillOpacity:.9});marker.row=r;marker.bindPopup(`<div class="popup"><h3>${esc(r.name)}</h3><p>${esc(r.region)} · ${esc(r.type)} · ${r.distance.toFixed(1)}km</p><p>일반 ${bedText(r.available,r.total)} / ${satText(r.saturation,r.available,r.total)}</p><p>${flexPill(r)}</p>${r.message_count>0?`<p style="color:#b42318;font-weight:800">제한/공지 ${r.message_count}건</p>`:''}<button class="trend-btn" type="button" data-field-trend="${esc(r.code)}">상세 추이 보기</button></div>`);bindFieldPopupTrend(marker);marker.addTo(fieldGroup);fieldMarkers.push(marker)});const bounds=L.featureGroup([fieldUserMarker,fieldRadius,...fieldMarkers]).getBounds();fieldMap.fitBounds(bounds.pad(.08));renderNearbyRows(rows);setFieldStatus(`위치 확인 완료${accuracy?` · 정확도 약 ${accuracy}m`:''}`,'green')}
-function locateField(){setFieldStatus('현재 위치 확인 중','blue');const list=document.getElementById('nearList');const count=document.getElementById('nearCount');if(list)list.innerHTML='<div class="field-empty">브라우저 위치 권한을 확인 중입니다. 허용되면 주변 응급실을 자동으로 표시합니다.</div>';if(count)count.textContent='대기 중';if(!navigator.geolocation){setFieldStatus('이 브라우저는 위치 확인을 지원하지 않습니다','red');if(list)list.innerHTML='<div class="field-empty">위치 확인 기능을 지원하지 않아 제로샷 주변 지도를 만들 수 없습니다. 병상 분석 영역은 아래에서 계속 볼 수 있습니다.</div>';return}navigator.geolocation.getCurrentPosition(renderFieldResults,err=>{const denied=err.code===1;setFieldStatus(denied?'위치 권한이 필요합니다':'현재 위치 확인 실패','red');if(list)list.innerHTML=denied?'<div class="field-empty">휴대폰 브라우저에서 위치 권한이 차단되었습니다. 주소창의 자물쇠/가가 메뉴에서 위치 권한을 허용하거나, 위의 전체 화면으로 보기에서 지도를 연 뒤 현재 위치 다시 확인을 눌러주세요.</div>':'<div class="field-empty">현재 위치를 가져오지 못했습니다. 통신 상태를 확인한 뒤 다시 시도하거나 전체 화면 지도에서 다시 눌러주세요.</div>'},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
+function addFieldPins(rows){
+  rows.forEach(r=>{const marker=L.circleMarker([r.lat,r.lon],{radius:r.type&&r.type.includes('센터')?8:6,color:'#334155',weight:1.1,fillColor:fieldColor(r),fillOpacity:.9});marker.row=r;marker.bindPopup(`<div class="popup"><h3>${esc(r.name)}</h3><p>${esc(r.region)} · ${esc(r.type)}${r.distance==null?'':' · '+r.distance.toFixed(1)+'km'}</p><p>일반 ${bedText(r.available,r.total)} / ${satText(r.saturation,r.available,r.total)}</p>${r.message_count>0?`<p style="color:#b42318;font-weight:800">제한·공지 ${r.message_count}건</p>`:''}<button class="trend-btn" type="button" data-field-trend="${esc(r.code)}">상세 추이 보기</button></div>`);bindFieldPopupTrend(marker);marker.addTo(fieldGroup);fieldMarkers.push(marker)});
+}
+function showRegionalOverview(){
+  if(!fieldGroup)return;
+  fieldGroup.clearLayers();
+  fieldPosition=null;
+  fieldUserMarker?.remove();
+  fieldRadius?.remove();
+  fieldMarkers.length=0;
+  const codes=new Set(DATA.map(r=>r.code));
+  const rows=currentNationalRows().filter(r=>codes.has(r.code));
+  addFieldPins(rows);
+  if(rows.length)fieldMap.fitBounds(fieldGroup.getBounds().pad(.06));
+  document.getElementById('fieldMap').setAttribute('aria-label','광주·전남 일반 병상 포화도 지도');
+  document.getElementById('nearCount').textContent='광주·전남 지도 '+rows.length+'곳';
+}
+function renderFieldResults(pos){if(!fieldMap||!fieldGroup)return;fieldPosition=pos;const lat=pos.coords.latitude;const lon=pos.coords.longitude;const accuracy=Math.round(pos.coords.accuracy||0);const radiusMeters=fieldRadiusKm*1000;fieldGroup.clearLayers();fieldMarkers.length=0;if(fieldUserMarker)fieldUserMarker.remove();if(fieldRadius)fieldRadius.remove();fieldUserMarker=L.circleMarker([lat,lon],{radius:8,color:'#1d4ed8',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(fieldMap).bindPopup('현재 위치');fieldRadius=L.circle([lat,lon],{radius:radiusMeters,color:'#2563eb',weight:1,fillColor:'#2563eb',fillOpacity:.04}).addTo(fieldMap);const rows=currentNationalRows().map(r=>({...r,distance:distanceKm(lat,lon,Number(r.lat),Number(r.lon))})).filter(r=>isFinite(r.distance)&&r.distance<=fieldRadiusKm).sort((a,b)=>a.distance-b.distance||((a.saturation??999)-(b.saturation??999)));addFieldPins(rows);document.getElementById('fieldMap').setAttribute('aria-label','내 주변 반경 '+fieldRadiusKm+'km 응급실 지도');const bounds=L.featureGroup([fieldUserMarker,fieldRadius,...fieldMarkers]).getBounds();fieldMap.fitBounds(bounds.pad(.08));renderNearbyRows(rows);setFieldStatus(`위치 확인 완료${accuracy?` · 정확도 약 ${accuracy}m`:''}`,'green')}
+function locateField(){setFieldStatus('현재 위치 확인 중','blue');const list=document.getElementById('nearList');const count=document.getElementById('nearCount');if(list)list.innerHTML='<div class="field-empty">브라우저 위치 권한을 확인 중입니다. 허용되면 주변 응급실을 자동으로 표시합니다.</div>';if(count)count.textContent='대기 중';if(!navigator.geolocation){showRegionalOverview();setFieldStatus('이 브라우저는 위치 확인을 지원하지 않습니다','red');if(list)list.innerHTML='<div class="field-empty">위치를 확인할 수 없습니다. 아래 기관 목록에서 병원명이나 주소를 검색하세요.</div>';return}navigator.geolocation.getCurrentPosition(renderFieldResults,err=>{showRegionalOverview();const denied=err.code===1;setFieldStatus(denied?'위치 권한이 필요합니다':'현재 위치 확인 실패','red');if(list)list.innerHTML=denied?'<div class="field-empty">위치 권한이 차단되었습니다. 광주·전남 지도를 표시합니다. 아래 기관 목록에서 검색할 수 있습니다.</div>':'<div class="field-empty">현재 위치를 가져오지 못했습니다. 통신 상태를 확인한 뒤 다시 시도하거나 아래 기관 목록에서 검색하세요.</div>'},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
 function syncRadiusControl(){const input=document.getElementById('radiusKm');const value=document.getElementById('radiusValue');if(!input||!value)return;fieldRadiusKm=Number(input.value)||10;value.textContent=`${fieldRadiusKm}km`;if(fieldPosition)renderFieldResults(fieldPosition)}
-function initFieldMap(){const el=document.getElementById('fieldMap');if(!el)return;if(typeof L==='undefined'){el.innerHTML='<div class="field-empty">지도 라이브러리를 불러오지 못했습니다. 네트워크 연결 후 새로고침하면 내 주변 지도가 표시됩니다.</div>';setFieldStatus('지도 로드 실패','red');return}fieldMap=L.map('fieldMap',{preferCanvas:true,zoomControl:true}).setView([36.4,127.9],7);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(fieldMap);fieldGroup=L.featureGroup().addTo(fieldMap);document.getElementById('locateAgain')?.addEventListener('click',locateField);document.getElementById('radiusKm')?.addEventListener('input',syncRadiusControl);syncRadiusControl();const needsGesture=window.self!==window.top||matchMedia('(max-width:640px)').matches;if(needsGesture){setFieldStatus('버튼을 눌러 위치 확인','gray');const list=document.getElementById('nearList');const count=document.getElementById('nearCount');if(list)list.innerHTML='<div class="field-empty">휴대폰에서는 현재 위치 다시 확인 버튼을 누르면 위치 권한 요청이 표시됩니다.</div>';if(count)count.textContent='대기 중';return}locateField()}
+function initFieldMap(){const el=document.getElementById('fieldMap');if(!el)return;if(typeof L==='undefined'){el.innerHTML='<div class="field-empty">지도 라이브러리를 불러오지 못했습니다. 네트워크 연결 후 새로고침하면 내 주변 지도가 표시됩니다.</div>';setFieldStatus('지도 로드 실패','red');document.getElementById('locateAgain').disabled=true;document.getElementById('nearList').textContent='아래 기관 목록을 이용하세요.';return}fieldMap=L.map('fieldMap',{preferCanvas:true,zoomControl:true}).setView([36.4,127.9],7);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(fieldMap);fieldGroup=L.featureGroup().addTo(fieldMap);document.getElementById('locateAgain')?.addEventListener('click',locateField);document.getElementById('radiusKm')?.addEventListener('input',syncRadiusControl);syncRadiusControl();const needsGesture=window.self!==window.top||matchMedia('(max-width:640px)').matches;if(needsGesture){showRegionalOverview();setFieldStatus('광주·전남 지도 표시 중','gray');const list=document.getElementById('nearList');if(list)list.innerHTML='<div class="field-empty">‘내 위치 확인’을 누르면 가까운 응급실을 표시합니다.</div>';return}locateField()}
 function revealMap(){const details=document.getElementById('mapDisclosure');if(details&&!details.open)details.open=true;if(map)setTimeout(()=>map.invalidateSize(),80)}
-function renderTable(region='all'){activeRegion=region;const tbody=document.getElementById('tbody');let filtered=region==='all'?DATA:DATA.filter(r=>r.region===region);if(sortMode==='sat')filtered=[...filtered].sort((a,b)=>(overallSat(b)??-1)-(overallSat(a)??-1));tbody.innerHTML=filtered.map(r=>`<tr data-code="${esc(r.code)}"><td data-label="지역">${esc(r.region)}</td><td data-label="기관"><div class="name-line"><span class="name">${esc(r.name)}</span>${gradeBadge(r.grade)}${messageBadge(r)}</div>${messageList(r)}<button class="trend-btn" data-trend="${esc(r.code)}" title="일자별 일반·소아 응급실 병상 포화도 추이">포화도 추이</button>${miniTrend(r.code)}</td><td data-label="유형">${esc(r.type)}</td><td data-label="상태">${statusPill(r)}</td><td data-label="일반"><div class="beds">${bedText(r.general_available,r.general_total)}</div>${bar(r.general_saturation,r.general_available,r.general_total)}</td><td data-label="소아"><div class="beds">${bedText(r.child_available,r.child_total)}</div>${bar(r.child_saturation,r.child_available,r.child_total)}</td></tr>`).join('');[...tbody.querySelectorAll('button[data-message]')].forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const box=document.getElementById(`msg-${btn.dataset.message}`);if(box)box.classList.toggle('open')}));[...tbody.querySelectorAll('button[data-trend]')].forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openTrend(btn.dataset.trend)}));[...tbody.querySelectorAll('tr')].forEach(tr=>tr.addEventListener('click',()=>{const m=markers.find(x=>x.row.code===tr.dataset.code);if(m&&map){revealMap();map.setView(m.getLatLng(),12);m.openPopup()}}));syncMapRegion(region)}
+function listing(rows,region,mode,query,only){
+  const normalized=v=>String(v??'').toLowerCase().replace(/\s+/g,'');
+  const term=normalized(query);
+  const filtered=rows.filter(r=>(region==='all'||r.region===region)
+    && (!term||normalized(r.name).includes(term)||normalized(r.address).includes(term))
+    && (!only||(!validBed(r.general_available,r.general_total)&&!inactiveBed(r.general_available,r.general_total))));
+  if(mode==='sat'||mode==='child'){
+    const kind=mode==='child'?'child':'general';
+    const score=r=>snapshotSat(r[kind+'_available'],r[kind+'_total'])??-1;
+    filtered.sort((a,b)=>score(b)-score(a));
+  }
+  return filtered;
+}
+function renderTable(region='all'){
+  const changed=region!==activeRegion;
+  activeRegion=region;
+  const rows=listing(DATA,region,sortMode,document.getElementById('hospitalSearch').value,document.getElementById('qualityOnly').checked);
+  document.getElementById('matchCount').textContent=rows.length+' / '+DATA.length+'곳';
+  for(const btn of document.querySelectorAll('.filter,.sortbtn'))btn.setAttribute('aria-pressed',btn.classList.contains('active'));
+  document.getElementById('tbody').innerHTML=rows.map(r=>{
+    const code=esc(r.code);
+    const pin=r.lat!=null&&r.lon!=null?'<button class="map-link" data-pin="'+code+'">지도</button>':'좌표 없음';
+    return '<tr data-code="'+code+'"><td>'+esc(r.region)+'</td><td><div class="name-line"><span class="name">'+esc(r.name)+'</span>'+gradeBadge(r.grade)+'</div>'+
+      '<span class="type">'+esc(r.type)+'</span><div class="name-line"><button class="trend-btn" data-trend="'+code+'">포화도 추이</button>'+
+      pin+messageBadge(r)+'</div>'+messageList(r)+'</td><td>'+bedCell(r.general_available,r.general_total,'general')+
+      '</td><td>'+bedCell(r.child_available,r.child_total,'child')+'</td><td>'+miniTrend(r.code)+'</td></tr>';
+  }).join('')||'<tr><td colspan="5" class="nat-empty">일치하는 기관이 없습니다. 검색어나 필터를 변경해 주세요.</td></tr>';
+  if(changed)syncMapRegion(region);
+}
+document.getElementById('hospitalSearch').addEventListener('input',()=>renderTable(activeRegion));
+document.getElementById('qualityOnly').addEventListener('change',()=>renderTable(activeRegion));
+document.getElementById('tbody').addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  const {message,trend,pin}=btn.dataset;
+  if(message){
+    const box=document.getElementById('msg-'+message);
+    if(box)btn.setAttribute('aria-expanded',box.classList.toggle('open'));
+  }
+  if(trend)openTrend(trend);
+  if(pin){
+    revealMap();
+    document.getElementById('mapDisclosure').scrollIntoView({block:'center'});
+    const marker=markers.find(m=>m.row.code===pin);
+    if(marker&&map){map.invalidateSize();map.setView(marker.getLatLng(),12,{animate:false});marker.openPopup()}
+  }
+});
+document.querySelector('nav a[href="#mapDisclosure"]').addEventListener('click',revealMap);
 let trendAnchor=null;
 document.addEventListener('click',e=>{const btn=e.target.closest?.('.trend-btn');if(btn)trendAnchor=btn},true);
-function closeTrendPanel(){const panel=document.getElementById('trendPanel');panel.classList.remove('open');panel.removeAttribute('data-placement');panel.style.position='';panel.style.top='';panel.style.left='';panel.style.right='';panel.style.transform='';trendAnchor=null;document.getElementById('trendBackdrop').classList.remove('open')}
-function placeTrendPanel(panel){const anchor=trendAnchor&&trendAnchor.isConnected?trendAnchor:null;const gap=8;const margin=8;const scrollTop=window.scrollY||document.documentElement.scrollTop||0;const scrollLeft=window.scrollX||document.documentElement.scrollLeft||0;panel.style.position='absolute';panel.style.right='auto';panel.style.transform='none';if(!anchor){let visibleTop=scrollTop+12;try{if(window.frameElement&&window.parent){visibleTop=Math.max(12,-window.frameElement.getBoundingClientRect().top+12)}}catch(e){}const centeredLeft=scrollLeft+(document.documentElement.clientWidth-panel.offsetWidth)/2;panel.style.top=`${visibleTop}px`;panel.style.left=`${Math.max(margin,centeredLeft)}px`;panel.dataset.placement='center';return}const anchorRect=anchor.getBoundingClientRect();const panelHeight=panel.offsetHeight;const panelWidth=panel.offsetWidth;const anchorTop=anchorRect.top+scrollTop;let top=anchorTop-panelHeight-gap;let placement='above';if(top<margin){top=anchorRect.bottom+scrollTop+gap;placement='below'}const minLeft=scrollLeft+margin;const maxLeft=Math.max(minLeft,scrollLeft+document.documentElement.clientWidth-panelWidth-margin);const anchorCenter=anchorRect.left+scrollLeft+(anchorRect.width/2);const left=Math.min(maxLeft,Math.max(minLeft,anchorCenter-(panelWidth/2)));panel.style.top=`${Math.round(top)}px`;panel.style.left=`${Math.round(left)}px`;panel.dataset.placement=placement;try{if(window.frameElement&&window.parent){const frameTop=window.frameElement.getBoundingClientRect().top;const modalTopInParent=frameTop+(top-scrollTop);if(modalTopInParent<12)window.parent.scrollBy({top:modalTopInParent-12,behavior:'auto'});return}}catch(e){}if(top<scrollTop+12)window.scrollTo({top:Math.max(0,top-12),behavior:'auto'})}
-function prioritizeTrendChart(){const body=document.querySelector('#trendPanel .trend-body');if(!body)return;const periods=body.querySelector('.periods');const chart=body.querySelector('.chart-box');const note=body.querySelector('#missingNote');const metrics=body.querySelector('.avg-grid');if(!periods||!chart||!metrics)return;if(periods.nextElementSibling!==chart)body.insertBefore(chart,periods.nextElementSibling);if(note&&chart.nextElementSibling!==note)body.insertBefore(note,chart.nextElementSibling);if(note&&metrics.previousElementSibling!==note)body.insertBefore(metrics,note.nextElementSibling)}
-function showTrendPanel(){const panel=document.getElementById('trendPanel');prioritizeTrendChart();document.getElementById('trendBackdrop').classList.add('open');panel.classList.add('open');requestAnimationFrame(()=>{panel.scrollTop=0;placeTrendPanel(panel)})}
-function openTrend(code){activeTrendScope='local';activeCode=code;const row=DATA.find(r=>r.code===code);if(!row)return;document.getElementById('trendTitle').textContent=`${row.name} 병상 포화도`;document.getElementById('trendMeta').textContent=`${row.region} · ${row.type} · 2024 평가 ${row.grade} · 현재 일반 ${bedText(row.general_available,row.general_total)} / 소아 ${bedText(row.child_available,row.child_total)}`;showTrendPanel();const m=markers.find(x=>x.row.code===code);if(m&&map)map.setView(m.getLatLng(),12);drawTrend()}
+function closeTrendPanel(){
+  const panel=document.getElementById('trendPanel');
+  if(!panel.classList.contains('open'))return;
+  panel.classList.remove('open');
+  document.getElementById('trendBackdrop').classList.remove('open');
+  document.querySelector('header').inert=false;
+  document.querySelector('main').inert=false;
+  if(window.frameElement){
+    window.parent.removeEventListener('scroll',placeTrendPanel);
+    window.parent.removeEventListener('resize',placeTrendPanel);
+  }
+  trendAnchor?.focus({preventScroll:true});
+  trendAnchor=null;
+}
+function placeTrendPanel(){
+  // The front page expands the iframe to fit every row. Use the parent
+  // viewport rather than several thousand pixels of iframe height.
+  const frame=window.frameElement;
+  if(!frame)return;
+  const panel=document.getElementById('trendPanel');
+  const rect=frame.getBoundingClientRect();
+  const height=window.parent.innerHeight;
+  const top=Math.max(0,-rect.top);
+  const bottom=Math.min(rect.height,height-rect.top);
+  if(bottom<=top)return;
+  panel.style.top=(top+bottom)/2+'px';
+  panel.style.maxHeight=Math.max(160,bottom-top-24)+'px';
+  panel.querySelector('.chart-box').style.height=Math.min(420,Math.max(220,Math.floor(height*.36)))+'px';
+}
+function showTrendPanel(){
+  const panel=document.getElementById('trendPanel');
+  document.querySelector('header').inert=true;
+  document.querySelector('main').inert=true;
+  document.getElementById('trendBackdrop').classList.add('open');
+  panel.classList.add('open');
+  if(window.frameElement){
+    placeTrendPanel();
+    window.parent.addEventListener('scroll',placeTrendPanel,{passive:true});
+    window.parent.addEventListener('resize',placeTrendPanel);
+  }
+  panel.scrollTop=0;
+  document.getElementById('closeTrend').focus({preventScroll:true});
+}
+function openTrend(code){activeTrendScope='local';activeCode=code;const row=DATA.find(r=>r.code===code);if(!row)return;document.getElementById('trendTitle').textContent=`${row.name} 병상 포화도`;document.getElementById('trendMeta').textContent=`${row.region} · ${row.type} · 2024 평가 ${row.grade} · 최근 수집 일반 ${bedText(row.general_available,row.general_total)} / 소아 ${bedText(row.child_available,row.child_total)}`;showTrendPanel();const m=markers.find(x=>x.row.code===code);if(m&&map)map.setView(m.getLatLng(),12);drawTrend()}
 function latestNationalRecord(code){return NATIONAL_HISTORY.filter(h=>h.code===code).sort((a,b)=>a.date.localeCompare(b.date)).at(-1)||NATIONAL.find(r=>r.c===code)}
-function openNationalTrend(code){activeTrendScope='national';const row=NATIONAL.find(r=>r.c===code)||latestNationalRecord(code);if(!row)return;activeCode=code;const available=row.a??row.available;const total=row.o??row.total;document.getElementById('trendTitle').textContent=`${row.n||row.name} 전국 병상 포화도`;document.getElementById('trendMeta').textContent=`${row.r||row.region} · ${row.t||row.type} · 현재 일반 ${bedText(available,total)} / ${satText(row.s??row.saturation,available,total)}`;showTrendPanel();drawNationalTrend()}
+function openNationalTrend(code){
+  const row=nationalSnapshot(code);
+  const info=row||NATIONAL.find(r=>r.c===code)||latestNationalRecord(code);
+  if(!info)return;
+  activeTrendScope='national';activeCode=code;
+  document.getElementById('trendTitle').textContent=(info.n||info.name)+' 전국 병상 포화도';
+  document.getElementById('trendMeta').textContent=[info.r||info.region,info.t||info.type,
+    NATMETA[0]?.snapshot_status==='stale_partial_failure'?'이전 수집본':'최근 수집',
+    '일반 '+bedText(row?.available,row?.total),satText(null,row?.available,row?.total)].join(' · ');
+  showTrendPanel();drawNationalTrend();
+}
 let natTh=80;
 function natTypeShort(t){const m={'권역외상센터':'외상','권역응급의료센터':'권역','지역응급의료센터':'센터','지역응급의료기관':'기관'};return m[t]||t||''}
 function relTime(iso){const t=new Date(iso).getTime();if(!isFinite(t))return null;const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<60)return `${m}분 전`;const h=Math.floor(m/60);return `${h}시간 ${m%60}분 전`}
@@ -356,6 +425,7 @@ function renderNational(){
   if(flaggedRows.length)line+=` · 원천 병상값 확인 필요 ${flaggedRows.length}곳 별도 표시`;
   if(meta.duplicate_count>0)line+=` · 중복 응답 ${meta.duplicate_count}건 제거`;
   if(meta.invalid_count>0)line+=` · 필수값 누락 ${meta.invalid_count}건 제외`;
+  if(meta.inactive_count>0)line+=' · 전체 0병상 '+meta.inactive_count+'곳 제외';
   if(meta.conflicting_duplicate_count>0)line+=` · 값 충돌 중복 ${meta.conflicting_duplicate_count}건`;
   if(meta.snapshot_status==='stale_partial_failure')line+=' · 일부 지역 수집 실패로 이전 완전 스냅샷 유지';
   const attemptFailed=meta.snapshot_status==='stale_partial_failure'?(meta.last_attempt_failed||[]):(meta.failed||[]);
@@ -372,7 +442,7 @@ function renderNational(){
     const w=flagged?0:x.s;
     const code=esc(x.c||`${x.r}|${x.n}`);
     const reported=flagged?'<strong>포화도 산정 제외</strong>':satText(x.s,x.a,x.o);
-    return `<tr${local?' class="local"':''}><td>${esc(x.r)}</td><td><div class="name-line"><span class="name">${esc(x.n)}</span><span class="nat-type">${esc(natTypeShort(x.t))}</span>${flagged?'<span class="message-badge" style="cursor:default">원천값 확인</span>':''}${x.m>0?`<span class="message-badge" style="cursor:default">제한 ${x.m}건</span>`:''}</div><button class="trend-btn" data-nat-trend="${code}" title="전국 전체 응급실 저장값 기준 일일 일반 병상 포화도 추이">추이</button></td><td class="beds">${bedText(x.a,x.o)}</td><td><div class="bar"><div class="fill fill-${flagged?'gray':'red'}" style="width:${w}%"></div></div><div class="sat">${reported}</div></td></tr>`;
+    return `<tr${local?' class="local"':''}><td>${esc(x.r)}</td><td><div class="name-line"><span class="name">${esc(x.n)}</span><span class="nat-type">${esc(natTypeShort(x.t))}</span>${flagged?'<span class="message-badge" style="cursor:default">원천값 확인</span>':''}${x.m>0?`<span class="message-badge" style="cursor:default">제한·공지 ${x.m}건</span>`:''}</div><button class="trend-btn" data-nat-trend="${code}" title="전국 전체 응급실 저장값 기준 일일 일반 병상 포화도 추이">추이</button></td><td class="beds">${bedText(x.a,x.o)}</td><td><div class="bar"><div class="fill fill-${flagged?'gray':'red'}" style="width:${w}%"></div></div><div class="sat">${reported}</div></td></tr>`;
   }).join('');
   [...tb.querySelectorAll('button[data-nat-trend]')].forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();openNationalTrend(btn.dataset.natTrend)}));
 }
@@ -380,6 +450,11 @@ document.getElementById('natJump').addEventListener('click',()=>{document.getEle
 document.querySelectorAll('button.sortbtn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('button.sortbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');sortMode=btn.dataset.sort;renderTable(activeRegion)}));
 document.querySelectorAll('button.nat-th').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('button.nat-th').forEach(b=>b.classList.remove('active'));btn.classList.add('active');natTh=Number(btn.dataset.th);renderNational()}));
 document.querySelectorAll('button.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('button.filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTable(btn.dataset.region)}));
+function qualityLine(q){
+  return ['완료 '+q.kst+'일',q.partial&&'오늘 집계 중',q.legacy&&'기존 UTC '+q.legacy+'일',
+    q.snapshot&&'단일 관측 '+q.snapshot+'일',q.invalid&&'이상 '+q.invalid+'일',
+    q.invalidSamples&&'제외 표본 '+q.invalidSamples+'회'].filter(Boolean).join(' · ');
+}
 function drawTrend(){
   if(!activeCode)return;
   if(typeof Chart==='undefined'){document.getElementById('missingNote').textContent='차트 라이브러리를 불러오지 못했습니다. 네트워크 연결 후 새로고침하면 그래프가 표시됩니다. 병상 수치는 정상 표시됩니다.';return}
@@ -413,7 +488,7 @@ function drawTrend(){
   const current=DATA.find(r=>r.code===activeCode)||recent;
   document.getElementById('currentGeneralBeds').textContent=bedDetail(current?.general_available,current?.general_total);
   document.getElementById('currentChildBeds').textContent=bedDetail(current?.child_available,current?.child_total);
-  document.getElementById('latestDate').textContent=recent?.date?dateLabel(recent.date):'실시간';
+  document.getElementById('latestDate').textContent=recent?.date?dateLabel(recent.date):'-';
   document.getElementById('avgGeneral').innerHTML=statHtml(avgGeneral,minVal(generalStatsMin),maxVal(generalStatsMax));
   document.getElementById('avgChild').innerHTML=statHtml(avgChild,minVal(childStatsMin),maxVal(childStatsMax));
   document.getElementById('riskSignal').textContent=risk(avg30,riskCount);
@@ -422,9 +497,8 @@ function drawTrend(){
   const generalQuality=qualityCounts(selectedRecords,'general');
   const childQuality=qualityCounts(selectedRecords,'child');
   const rangeText=dates.length?`${dateLabel(dates[0],includeYear)}~${dateLabel(dates.at(-1),includeYear)}`:'선택 기간 없음';
-  document.getElementById('missingNote').textContent=(generalCount+childCount)
-    ? `${rangeText}. 통계 카드는 유효 범위(0~100%)의 하루 2회 이상 반복관측 KST 완료일만 사용했습니다. 일반: KST 완료 ${generalQuality.kst}일, 오늘 부분일 ${generalQuality.partial}일, 기존 UTC 참고 ${generalQuality.legacy}일, 단일 스냅샷 ${generalQuality.snapshot}일, 원천 이상 일 ${generalQuality.invalid}일·제외 표본 ${generalQuality.invalidSamples}회. 소아: KST 완료 ${childQuality.kst}일, 오늘 부분일 ${childQuality.partial}일, 기존 UTC 참고 ${childQuality.legacy}일, 단일 스냅샷 ${childQuality.snapshot}일, 원천 이상 일 ${childQuality.invalid}일·제외 표본 ${childQuality.invalidSamples}회. 기존 UTC·오늘 부분일·단일 스냅샷·원천 이상값은 통계와 탐색 신호에서 제외합니다.`
-    : `${rangeText}. 선택 기간에 유효한 반복관측 일평균 데이터가 없습니다. 단일 스냅샷과 0~100% 범위를 벗어난 원천 보고값은 통계·그래프에서 제외합니다.`;
+  document.getElementById('missingNote').textContent=rangeText+' · 통계는 한국시간 기준 하루 2회 이상 유효한 관측이 있는 완료일만 포함합니다.'+
+    (generalCount+childCount?'':' 반복 관측 자료가 없습니다.')+'\n일반: '+qualityLine(generalQuality)+'\n소아: '+qualityLine(childQuality);
   const ctx=document.getElementById('trendChart');
   if(trendChart)trendChart.destroy();
   trendChart=new Chart(ctx,{
@@ -433,14 +507,14 @@ function drawTrend(){
       labels,
       datasets:[
         {label:'일반 평균 포화도',data:general,borderColor:'#d92d20',backgroundColor:'#d92d20',spanGaps:false,tension:.25,borderWidth:2,pointRadius:3},
-        {label:'일반 최저',data:generalMin,borderColor:'#f97316',backgroundColor:'#f97316',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
-        {label:'일반 최고',data:generalMax,borderColor:'#b42318',backgroundColor:'#b42318',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
+        {hidden:true,label:'일반 최저',data:generalMin,borderColor:'#f97316',backgroundColor:'#f97316',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
+        {hidden:true,label:'일반 최고',data:generalMax,borderColor:'#b42318',backgroundColor:'#b42318',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
         {label:'일반 단일 스냅샷(통계 제외)',data:generalSnapshots,borderColor:'#667085',backgroundColor:'#667085',showLine:false,pointRadius:4,pointStyle:'crossRot'},
         {label:'소아 평균 포화도',data:child,borderColor:'#2563eb',backgroundColor:'#2563eb',spanGaps:false,tension:.25,borderWidth:2,pointRadius:3},
-        {label:'소아 최저',data:childMin,borderColor:'#60a5fa',backgroundColor:'#60a5fa',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
-        {label:'소아 최고',data:childMax,borderColor:'#1d4ed8',backgroundColor:'#1d4ed8',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
+        {hidden:true,label:'소아 최저',data:childMin,borderColor:'#60a5fa',backgroundColor:'#60a5fa',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
+        {hidden:true,label:'소아 최고',data:childMax,borderColor:'#1d4ed8',backgroundColor:'#1d4ed8',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
         {label:'소아 단일 스냅샷(통계 제외)',data:childSnapshots,borderColor:'#94a3b8',backgroundColor:'#94a3b8',showLine:false,pointRadius:4,pointStyle:'crossRot'}
-      ]
+      ].filter(showDataset)
     },
     options:{
       responsive:true,
@@ -494,29 +568,28 @@ function drawNationalTrend(){
   const avg30=avg(riskValues);
   const riskCount=riskValues.filter(v=>v!=null).length;
   const recent=latestNationalRecord(activeCode);
-  const current=currentNationalRows().find(r=>r.code===activeCode)||recent;
+  const current=nationalSnapshot(activeCode);
   document.getElementById('currentGeneralBeds').textContent=bedDetail(current?.available??current?.a,current?.total??current?.o);
   document.getElementById('currentChildBeds').textContent='-';
-  document.getElementById('latestDate').textContent=recent?.date?dateLabel(recent.date):'현재';
+  document.getElementById('latestDate').textContent=recent?.date?dateLabel(recent.date):'-';
   document.getElementById('avgGeneral').innerHTML=statHtml(avgGeneral,minVal(generalStatsMin),maxVal(generalStatsMax));
   document.getElementById('avgChild').textContent='-';
   document.getElementById('riskSignal').textContent=risk(avg30,riskCount);
   const generalCount=general.filter(v=>v!=null).length;
   const quality=nationalQualityCounts(selectedRecords);
   const rangeText=dates.length?`${dateLabel(dates[0],includeYear)}~${dateLabel(dates.at(-1),includeYear)}`:'선택 기간 없음';
-  document.getElementById('missingNote').textContent=generalCount
-    ? `${rangeText}. 전국 통계 카드는 유효 범위(0~100%)의 하루 2회 이상 반복관측 KST 완료일만 사용했습니다. KST 완료 ${quality.kst}일, 오늘 부분일 ${quality.partial}일, 기존 UTC 참고 ${quality.legacy}일, 단일 스냅샷 ${quality.snapshot}일, 원천 이상 일 ${quality.invalid}일·제외 표본 ${quality.invalidSamples}회입니다. 기존 UTC·오늘 부분일·단일 스냅샷·원천 이상값은 통계와 탐색 신호에서 제외합니다.`
-    : `${rangeText}. 선택 기간에 유효한 반복관측 일평균 데이터가 없습니다. 단일 스냅샷과 0~100% 범위를 벗어난 원천 보고값은 통계·그래프에서 제외합니다.`;
+  document.getElementById('missingNote').textContent=rangeText+' · 통계는 한국시간 기준 하루 2회 이상 유효한 관측이 있는 완료일만 포함합니다.'+
+    (generalCount?'':' 반복 관측 자료가 없습니다.')+'\n일반: '+qualityLine(quality);
   const ctx=document.getElementById('trendChart');
   if(trendChart)trendChart.destroy();
   trendChart=new Chart(ctx,{
     type:'line',
     data:{labels,datasets:[
       {label:'일반 평균 포화도',data:general,borderColor:'#b42318',backgroundColor:'#b42318',spanGaps:false,tension:.25,borderWidth:2,pointRadius:3},
-      {label:'일반 최저',data:generalMin,borderColor:'#f97316',backgroundColor:'#f97316',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
-      {label:'일반 최고',data:generalMax,borderColor:'#7f1d1d',backgroundColor:'#7f1d1d',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
+      {hidden:true,label:'일반 최저',data:generalMin,borderColor:'#f97316',backgroundColor:'#f97316',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
+      {hidden:true,label:'일반 최고',data:generalMax,borderColor:'#7f1d1d',backgroundColor:'#7f1d1d',spanGaps:false,tension:.15,borderWidth:1.25,pointRadius:0,borderDash:[4,5]},
       {label:'단일 스냅샷(통계 제외)',data:generalSnapshots,borderColor:'#667085',backgroundColor:'#667085',showLine:false,pointRadius:4,pointStyle:'crossRot'}
-    ]},
+    ].filter(showDataset)},
     options:{
       responsive:true,
       maintainAspectRatio:false,
@@ -532,12 +605,38 @@ function drawNationalTrend(){
     }
   });
 }
+function showDataset(dataset){
+  if(!dataset.data.some(v=>v!=null))return false;
+  if(dataset.hidden&&!document.getElementById('showRanges').checked)return false;
+  dataset.hidden=false;
+  return true;
+}
+document.getElementById('showRanges').addEventListener('change',()=>activeTrendScope==='national'?drawNationalTrend():drawTrend());
 document.querySelectorAll('.periods button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.periods button').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});btn.classList.add('active');btn.setAttribute('aria-pressed','true');activeDays=btn.dataset.days;activeTrendScope==='national'?drawNationalTrend():drawTrend()}));
 document.getElementById('closeTrend').addEventListener('click',closeTrendPanel);
 document.getElementById('trendBackdrop').addEventListener('click',closeTrendPanel);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTrendPanel()});
-(function(){const el=document.querySelector('header .sub');if(!el)return;const m=el.textContent.match(/마지막 수집 ([0-9T:+\-.]+)/);if(!m)return;const d=new Date(m[1]);if(isNaN(d))return;const s=d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});el.textContent=el.textContent.replace(m[1],s+' KST')})();
+function updateFreshness(captured){
+  const el=document.getElementById('freshness');
+  const age=Date.now()-captured.getTime();
+  const unknown=!Number.isFinite(age)||age < -60000;
+  const delayed=age>=3600000;
+  el.classList.toggle('late',unknown||delayed);
+  el.textContent=unknown?'수집 시각 확인 필요':relTime(captured)+(delayed?' 수집 · 갱신 지연, 원자료 확인 필요':' 수집 · 약 30분마다 갱신');
+  renderNatJump(NATMETA[0]||{});
+}
+const stamp=document.querySelector('header .sub');
+const captured=new Date(stamp.textContent.replace('마지막 수집 ','').trim());
+if(Number.isFinite(captured.getTime()))stamp.textContent='마지막 수집 '+captured.toLocaleString('ko-KR',{
+  timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+})+' KST';
+updateFreshness(captured);
+setInterval(()=>updateFreshness(captured),60000);
+if(NATMETA[0]?.snapshot_status==='stale_partial_failure'){
+  document.querySelector('.field-title p').textContent='전국 수집 지연 · 광주·전남 일반 병상만 표시합니다.';
+}
 function setupMapDisclosure(){const details=document.getElementById('mapDisclosure');if(!details)return;const mobile=window.matchMedia('(max-width: 640px)');if(mobile.matches)details.open=false;details.addEventListener('toggle',()=>{if(details.open&&map)setTimeout(()=>map.invalidateSize(),80)});mobile.addEventListener?.('change',e=>{details.open=!e.matches;if(details.open&&map)setTimeout(()=>map.invalidateSize(),80)})}
+renderSummary();
 renderTable();
 renderNational();
 initFieldMap();
